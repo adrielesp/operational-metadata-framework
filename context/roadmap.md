@@ -50,4 +50,6 @@ Acceptance: a single validated manifest produces consistent metadata across supp
 
 ## Maintenance
 
+The Python reference workload now consumes the validated `otel-env` projection. Its local span test covers identity and activity; measuring shared compute usage remains separate.
+
 Update this file when milestone status changes. Record evidence and remaining limitations. Keep priorities flexible; no dates or release promises are implied by this sequence.
