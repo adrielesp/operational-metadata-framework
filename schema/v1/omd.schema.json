@@ -1,0 +1,205 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "omd.schema.json",
+  "title": "Operational Metadata Framework v1.0",
+  "description": "Machine-readable validation contract for an OMD v1.0 manifest.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema-version",
+    "metadata"
+  ],
+  "properties": {
+    "schema-version": {
+      "type": "string",
+      "const": "1.0",
+      "description": "OMD contract version used to validate this manifest."
+    },
+    "metadata": {
+      "$ref": "#/$defs/metadata"
+    }
+  },
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "repository": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 256,
+      "pattern": "^[a-z0-9._-]+/[a-z0-9._-]+$",
+      "description": "Stable lowercase organization/repository identifier."
+    },
+    "repositoryPath": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "pattern": "^[a-z0-9._-]+(?:/[a-z0-9._-]+)*$",
+      "description": "Lowercase repository-relative path without a leading or trailing slash."
+    },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "business",
+        "workload",
+        "deployment",
+        "operations",
+        "cost",
+        "provisioning",
+        "source"
+      ],
+      "properties": {
+        "business": {
+          "$ref": "#/$defs/business"
+        },
+        "workload": {
+          "$ref": "#/$defs/workload"
+        },
+        "deployment": {
+          "$ref": "#/$defs/deployment"
+        },
+        "operations": {
+          "$ref": "#/$defs/operations"
+        },
+        "cost": {
+          "$ref": "#/$defs/cost"
+        },
+        "provisioning": {
+          "$ref": "#/$defs/provisioning"
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        }
+      }
+    },
+    "business": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "business-unit",
+        "product"
+      ],
+      "properties": {
+        "business-unit": {
+          "$ref": "#/$defs/identifier"
+        },
+        "product": {
+          "$ref": "#/$defs/identifier"
+        },
+        "market": {
+          "$ref": "#/$defs/identifier"
+        }
+      }
+    },
+    "workload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "application",
+        "service",
+        "owner"
+      ],
+      "properties": {
+        "application": {
+          "$ref": "#/$defs/identifier"
+        },
+        "service": {
+          "$ref": "#/$defs/identifier"
+        },
+        "owner": {
+          "$ref": "#/$defs/identifier"
+        }
+      }
+    },
+    "deployment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "environment"
+      ],
+      "properties": {
+        "environment": {
+          "type": "string",
+          "enum": [
+            "sandbox",
+            "dev",
+            "test",
+            "stage",
+            "prod"
+          ]
+        }
+      }
+    },
+    "operations": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "criticality"
+      ],
+      "properties": {
+        "criticality": {
+          "type": "string",
+          "enum": [
+            "tier-1",
+            "tier-2",
+            "tier-3",
+            "tier-4"
+          ]
+        }
+      }
+    },
+    "cost": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cost-center"
+      ],
+      "properties": {
+        "cost-center": {
+          "$ref": "#/$defs/identifier"
+        }
+      }
+    },
+    "provisioning": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "managed-by"
+      ],
+      "properties": {
+        "managed-by": {
+          "type": "string",
+          "enum": [
+            "terraform",
+            "opentofu",
+            "cloudformation",
+            "cdk",
+            "pulumi",
+            "serverless-framework",
+            "manual",
+            "aws-managed"
+          ]
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository"
+      ],
+      "properties": {
+        "repository": {
+          "$ref": "#/$defs/repository"
+        },
+        "path": {
+          "$ref": "#/$defs/repositoryPath"
+        }
+      }
+    }
+  }
+}
