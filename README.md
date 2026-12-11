@@ -181,4 +181,6 @@ Each manifest is complete and declares its own `deployment.environment`. Agents 
 
 ## Run schema regression tests
 
+See the [AWS tagging and OpenTelemetry example](examples/aws-telemetry/README.md) to follow one manifest into a resource plan and a locally exported span event.
+
 From the repository root, create and activate a Python virtual environment. With pip 25.1 or newer, run `python -m pip install --group test`, then `pytest -v`. The suite checks the published minimal example and single-fault YAML fixtures against the repository schema. Catalog membership and contextual requirements need separate checks.
