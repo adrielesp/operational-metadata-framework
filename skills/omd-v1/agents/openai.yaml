@@ -1,0 +1,14 @@
+interface:
+  display_name: OMD v1
+  short_description: Author, validate, and integrate OMD manifests
+  default_prompt: Use $omd-v1 to review my workload and produce a conforming operational
+    metadata manifest.
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true

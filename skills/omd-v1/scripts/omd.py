@@ -1,0 +1,69 @@
+#!/usr/bin/env python3
+"""Structurally validate and flatten OMD v1 manifests."""
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+
+try:
+    import yaml
+    from jsonschema import Draft202012Validator
+except ImportError as exc:
+    sys.exit(f"Missing dependency: {exc.name}. Use PyYAML and jsonschema.")
+
+
+class UniqueLoader(yaml.SafeLoader):
+    pass
+
+
+def unique_mapping(loader, node):
+    result = {}
+    for key_node, value_node in node.value:
+        key = loader.construct_object(key_node)
+        if not isinstance(key, str):
+            raise ValueError("YAML mapping keys must be strings")
+        if key in result:
+            raise ValueError(f"Duplicate YAML key: {key}")
+        result[key] = loader.construct_object(value_node, deep=True)
+    return result
+
+
+UniqueLoader.add_constructor(yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG, unique_mapping)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("command", choices=["validate", "flatten"])
+    parser.add_argument("manifest", type=Path)
+    parser.add_argument("--organization")
+    args = parser.parse_args()
+    try:
+        schema = json.loads((Path(__file__).resolve().parent.parent / "references" / "omd.schema.json").read_text())
+        Draft202012Validator.check_schema(schema)
+        manifest = yaml.load(args.manifest.read_text(), Loader=UniqueLoader)
+        errors = sorted(Draft202012Validator(schema).iter_errors(manifest), key=lambda e: tuple(map(str, e.absolute_path)))
+        if errors:
+            for error in errors:
+                path = ".".join(map(str, error.absolute_path)) or "<root>"
+                print(f"{path}: {error.message}", file=sys.stderr)
+            return 1
+        if args.command == "validate":
+            print("PASS: OMD v1.0 structural validation. Contextual and catalog checks remain separate.")
+            return 0
+        if not args.organization or not re.fullmatch(r"[a-z0-9](?:[a-z0-9-]*[a-z0-9])?", args.organization):
+            parser.error("flatten requires a valid centrally configured --organization")
+        tags = {
+            f"{args.organization}:{namespace}:{attribute}": value
+            for namespace, attributes in manifest["metadata"].items()
+            for attribute, value in attributes.items()
+        }
+        print(json.dumps(tags, indent=2, sort_keys=True))
+        return 0
+    except (OSError, ValueError, yaml.YAMLError) as exc:
+        print(f"Validation failed: {exc}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
