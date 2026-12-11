@@ -26,7 +26,9 @@ The terms **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT**, and **MAY** descri
 
 ## 3. Manifest location and format
 
-A conforming workload repository MUST contain an `omd.yaml` file at its repository root unless the adopting organization defines one alternative location consistently for all repositories.
+Each manifest MUST describe exactly one workload in one deployment environment. Single-target repositories MUST use root-level `omd.yaml` unless an alternative organization-wide convention applies. Multi-target repositories MAY use multiple complete manifests in a consistent organization-approved layout.
+
+Producers MUST select exactly one manifest for the independently configured workload/environment target, validate it, and verify `metadata.deployment.environment` matches that target. Missing, ambiguous or mismatched selections MUST stop deployment. Never merge manifests or fall back to another environment.
 
 The file MUST be valid YAML and MUST conform to [`schema/v1/omd.schema.json`](../schema/v1/omd.schema.json).
 

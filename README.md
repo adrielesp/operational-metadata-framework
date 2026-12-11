@@ -32,25 +32,25 @@ Example:
 sodapopco:provisioning:managed-by = terraform
 ```
 
-| Segment        | Meaning                                           |
-| -------------- | ------------------------------------------------- |
-| `organization` | Enterprise authority governing the schema         |
-| `use-case`     | Controlled functional purpose and governance area |
-| `attribute`    | Specific fact recorded about the resource         |
+| Segment | Meaning |
+| --- | --- |
+| `organization` | Enterprise authority governing the schema |
+| `use-case` | Controlled functional purpose and governance area |
+| `attribute` | Specific fact recorded about the resource |
 
 Use-case namespaces are centrally controlled. Application teams select approved keys and values; they do not create new namespaces independently.
 
 ## Approved version 1 use-case namespaces
 
-| Namespace      | Purpose                                               |
-| -------------- | ----------------------------------------------------- |
-| `business`     | Business portfolio and market context                 |
-| `workload`     | Technical workload identity and accountable ownership |
-| `deployment`   | Development lifecycle placement                       |
-| `operations`   | Operational characteristics and failure impact        |
-| `cost`         | Financial attribution                                 |
-| `provisioning` | Resource lifecycle-management mechanism               |
-| `source`       | Authoritative source location                         |
+| Namespace | Purpose |
+| --- | --- |
+| `business` | Business portfolio and market context |
+| `workload` | Technical workload identity and accountable ownership |
+| `deployment` | Development lifecycle placement |
+| `operations` | Operational characteristics and failure impact |
+| `cost` | Financial attribution |
+| `provisioning` | Resource lifecycle-management mechanism |
+| `source` | Authoritative source location |
 
 ## Version 1 baseline
 
@@ -114,12 +114,12 @@ metadata:
 
 This repository maintains portable, version-controlled context for human contributors and coding agents. Start with [AGENTS.md](AGENTS.md), which explains development conventions, validation requirements, and how to maintain the project context.
 
-| Document                                          | Purpose                                                        |
-| ------------------------------------------------- | -------------------------------------------------------------- |
-| [Project context](context/project-context.md)     | Vision, scope, architecture, and intended consumers            |
-| [Design principles](context/design-principles.md) | Architectural constraints and engineering philosophy           |
-| [Decision record](context/decisions.md)           | Established decisions, rationale, and future decision history  |
-| [Roadmap](context/roadmap.md)                     | Completed milestones, next priorities, and acceptance criteria |
+| Document | Purpose |
+| --- | --- |
+| [Project context](context/project-context.md) | Vision, scope, architecture, and intended consumers |
+| [Design principles](context/design-principles.md) | Architectural constraints and engineering philosophy |
+| [Decision record](context/decisions.md) | Established decisions, rationale, and future decision history |
+| [Roadmap](context/roadmap.md) | Completed milestones, next priorities, and acceptance criteria |
 
 These files enable contributors and agents to resume development without relying on conversation history. Keep them current when material decisions, constraints, or milestones change. The normative specification and JSON Schema remain authoritative for OMD conformance.
 
@@ -132,15 +132,15 @@ The portable [OMD v1 skill](skills/omd-v1/SKILL.md) complements this context. In
 3. Derive tags from the validated manifest and centrally configured organization prefix.
 4. Read the relevant guide, integrate metadata and verify planned or rendered coverage without deploying.
 
-| Integration          | Agent reference                                                             |
-| -------------------- | --------------------------------------------------------------------------- |
-| Terraform / OpenTofu | [terraform.md](skills/omd-v1/references/terraform.md)                       |
-| AWS CDK              | [cdk.md](skills/omd-v1/references/cdk.md)                                   |
-| AWS CloudFormation   | [cloudformation.md](skills/omd-v1/references/cloudformation.md)             |
-| Pulumi               | [pulumi.md](skills/omd-v1/references/pulumi.md)                             |
+| Integration | Agent reference |
+| --- | --- |
+| Terraform / OpenTofu | [terraform.md](skills/omd-v1/references/terraform.md) |
+| AWS CDK | [cdk.md](skills/omd-v1/references/cdk.md) |
+| AWS CloudFormation | [cloudformation.md](skills/omd-v1/references/cloudformation.md) |
+| Pulumi | [pulumi.md](skills/omd-v1/references/pulumi.md) |
 | Serverless Framework | [serverless-framework.md](skills/omd-v1/references/serverless-framework.md) |
-| Kubernetes / EKS     | [kubernetes.md](skills/omd-v1/references/kubernetes.md)                     |
-| OpenTelemetry        | [opentelemetry.md](skills/omd-v1/references/opentelemetry.md)               |
+| Kubernetes / EKS | [kubernetes.md](skills/omd-v1/references/kubernetes.md) |
+| OpenTelemetry | [opentelemetry.md](skills/omd-v1/references/opentelemetry.md) |
 
 Distribute approved, versioned skill bundles centrally through supported agent installation or managed device tooling. Teams maintain their workload's `omd.yaml`, not independent copies of the rules. Local skill copies are guidance, not a security boundary. Centrally controlled CI checks must independently validate manifests and effective tags; AWS Organizations tag policies and targeted SCPs are planned complementary controls, subject to resource and API support. The skill is optional and does not grant deployment authority.
 
@@ -163,6 +163,21 @@ This project is intended to use the Apache License 2.0 before public release.
 - [ ] **Plan compatibility and rollout.** Obtain maintainer approval for the versioned change. A new required field needs a major version because existing manifests omit it. A compatible optional addition may use a minor version, but older validators reject unknown keys: update consumers to support the new version before workloads emit the field.
 - [ ] **Update the artifacts together.** Update the versioned schema, examples, and the skill’s bundled specification and schema. Change the skill instructions only if the agent workflow changes. Keep optional fields out of the minimal example; show them in the complete fixture.
 - [ ] **Verify the intended behavior.** Add a passing case and a failing case for each new rule. If a field is optional, verify that omission still passes. Run `pytest -v` and review the contract, schema, and tests in the same pull request.
+
+## Manifest locations and deployment environments
+
+Single-target repositories default to root-level `omd.yaml`. Multi-environment repositories may use a consistent organization-approved layout:
+
+```text
+inventory-monitor/
+├── src/
+└── infrastructure/
+    ├── dev/omd.yaml
+    ├── stage/omd.yaml
+    └── prod/omd.yaml
+```
+
+Each manifest is complete and declares its own `deployment.environment`. Agents and pipelines must select exactly one manifest for the workload and independently configured target environment. Reject missing, ambiguous or mismatched selections; never merge or fall back. See the [Terraform example](examples/terraform/README.md).
 
 ## Run schema regression tests
 

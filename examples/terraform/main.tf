@@ -16,7 +16,23 @@ variable "organization" {
 variable "manifest_path" {
   description = "Path to a validated OMD v1 manifest, relative to this module."
   type        = string
-  default     = "../minimal/omd.yaml"
+  nullable    = false
+
+  validation {
+    condition     = length(trimspace(var.manifest_path)) > 0
+    error_message = "Select a non-empty manifest path explicitly."
+  }
+}
+
+variable "environment" {
+  description = "Expected deployment environment from trusted configuration."
+  type        = string
+  nullable    = false
+
+  validation {
+    condition     = contains(["sandbox", "dev", "test", "stage", "prod"], var.environment)
+    error_message = "Expected a valid OMD deployment environment."
+  }
 }
 
 locals {
@@ -32,4 +48,9 @@ locals {
 output "tags" {
   description = "Derived OMD tags. No infrastructure is created."
   value       = local.tags
+
+  precondition {
+    condition     = local.metadata.deployment.environment == var.environment
+    error_message = "Selected manifest environment does not match the deployment target."
+  }
 }

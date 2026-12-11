@@ -28,6 +28,8 @@ Acceptance: deterministic validation results, explicit contextual checks, useful
 
 ## Then: infrastructure and telemetry
 
+- [x] Document multi-environment selection and add plan-only example checks.
+- [ ] Verify Terraform environment-selection tests locally (CLI unavailable here).
 - [ ] Build Terraform/OpenTofu reference integration for dynamic flattening, AWS provider default tags and explicit resource exceptions.
 - [ ] After initial schema and Terraform/OpenTofu tests pass, evaluate Jev for advisory semantic validation, discovery and remediation recommendations; retain deterministic validation and human approval of authoritative facts.
 - [ ] Test executable AWS CDK and other IaC integration examples; the skill's written reference guides are not verified deployment implementations.

@@ -27,6 +27,8 @@ This is the initial consolidated decision record. Status describes project decis
 | ADR-021 | Accepted | Independently enforce manifest and effective-tag checks in centrally controlled CI; evaluate AWS Organizations tag policies and scoped SCPs for supported deployment APIs. Pilot before enforcing broadly. |
 | ADR-022 | Accepted (2026-12-10) | Replace the required ownership field with `workload:owner`, a stable accountable team identifier independent of hosting, support team or organizational hierarchy. This is a breaking correction before initial public release; retain v1.0 for this pre-release amendment. Migrate existing manifests and tag consumers rather than accepting both keys. |
 
+| ADR-023 | Accepted (2026-12-11) | Allow complete manifests per workload/environment in an organization-approved layout; require explicit selection and independent environment matching. No inheritance or schema changes; preserve root-level single-target support. |
+
 ## Recording future decisions
 
 Assign the next identifier. Record date, status (proposed, accepted, superseded or rejected), context, decision, alternatives, consequences, and affected contract/version. Preserve superseded entries and link their replacements. Do not present an unapproved proposal as accepted.

@@ -24,6 +24,14 @@ class TestManifest(unittest.TestCase):
     def test_complete(self):
         self.assertEqual(errors(FIXTURES / "valid/complete.yaml"), [])
 
+    def test_environment_examples(self):
+        for environment in ("dev", "stage", "prod"):
+            with self.subTest(environment=environment):
+                path = ROOT / "examples/terraform/environments" / environment / "omd.yaml"
+                self.assertEqual(errors(path), [])
+                manifest = yaml.safe_load(path.read_text())
+                self.assertEqual(manifest["metadata"]["deployment"]["environment"], environment)
+
 
 def negative_case(name, path, rule):
     def test(self):

@@ -1,7 +1,7 @@
 # Design principles
 
 1. **Intent before convention.** Every attribute must answer a practical operational, financial or governance question. Do not introduce fields solely because another standard uses them.
-2. **One source of truth.** Developers maintain the manifest. Integration code derives metadata deterministically from it, avoiding redundant per-key mappings.
+2. **One source of truth.** Developers maintain one complete manifest per workload/environment target. Integration code derives metadata deterministically from it, avoiding redundant per-key mappings.
 3. **Controlled semantics.** Namespaces, keys and governed enumerations are centrally defined. Use stable catalog-backed identifiers; avoid free-form display names, personal information and secrets.
 4. **Separate concerns.** Business affiliation, product, technical workload, financial owner, operational owner and provisioning authority express different relationships. Do not conflate them.
 5. **Validate before deployment.** Structural validation rejects malformed or unauthorized metadata; contextual and organizational-catalog checks remain separate. Local hooks provide feedback, CI is the enforceable gate.

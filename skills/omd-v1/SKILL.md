@@ -11,7 +11,7 @@ Use the current pre-release v1.0 amendment: ownership is `metadata.workload.owne
 
 ## Handle IaC requests
 
-1. Locate the manifest for the target workload and environment. Reuse it if present; never overwrite it with the example. If absent during an implementation request, draft it using the steps below. For review-only requests, report gaps without editing.
+1. Resolve exactly one manifest using the approved location convention and independently configured workload/environment target. Verify its environment matches the target. Stop on ambiguity or mismatch; never fall back or merge manifests. Reuse it if present; never overwrite it with the example. If absent during an implementation request, draft it using the steps below. For review-only requests, report gaps without editing.
 2. Validate the manifest and check contextual requirements. Fix only unambiguous errors that preserve meaning. For unresolved values, identify the field and ask a focused question; do not guess. Revalidate after corrections. If validation cannot run, report that separately from an invalid manifest.
 3. Only integrate governed tags from a validated manifest with resolved required facts. Use the same derived map for defaults and direct resource tags; preserve unrelated tags and flag conflicting governed values. Verify effective coverage in the plan or synthesized template, and report unsupported or unverifiable resources.
 4. Keep tagging guidance separate from enforcement: CI should independently check the manifest and resulting tags without relying on this skill. An IaC edit is not permission to deploy or change organization policies.

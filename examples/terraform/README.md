@@ -8,7 +8,28 @@ From the framework repository root, validate the inputs first. Terraform decodes
 check-jsonschema --schemafile schema/v1/omd.schema.json examples/minimal/omd.yaml tests/fixtures/valid/complete.yaml
 terraform -chdir=examples/terraform init -backend=false
 terraform -chdir=examples/terraform test
-terraform -chdir=examples/terraform plan -var='organization=sodapopco'
+terraform -chdir=examples/terraform plan -input=false -var='organization=sodapopco' -var='environment=prod' -var='manifest_path=../minimal/omd.yaml'
 ```
 
-Use Terraform 1.6 or newer in the 1.x series. Both tests use plan mode. The default plan displays ten tags from the minimal example; the complete fixture adds business:market and source:path without changing the transformation. No apply is necessary.
+Use Terraform 1.6 or newer in the 1.x series. All tests use plan mode and supply their own environment and manifest path; do not pass deployment variables to the test suite. The explicitly selected minimal example displays ten tags; the complete fixture adds business:market and source:path without changing the transformation. No apply is necessary.
+## Multi-environment example
+
+The `environments/dev/omd.yaml`, `environments/stage/omd.yaml`, and `environments/prod/omd.yaml` files are complete fictional manifests. Each deployment selects a single path relative to the module. Supply the expected environment independently from the pipeline or root configuration, not from the YAML.
+
+```sh
+check-jsonschema --schemafile schema/v1/omd.schema.json examples/terraform/environments/*/omd.yaml
+terraform -chdir=examples/terraform plan -var='organization=sodapopco' -var='environment=dev' -var='manifest_path=environments/dev/omd.yaml'
+```
+
+The output precondition fails if the target environment and manifest disagree. A missing file fails during decoding. The caller must resolve exactly one path; no directory scanning, fallback, or inheritance occurs. This is a local demonstration, not a deployment enforcement gate. Full schema validation and contextual checks remain separate.
+
+There is no default manifest path. For manual plans, supply all three variables; use `-input=false` to fail immediately if one is missing. The suite contains seven plan-only cases: minimal, complete, dev, stage, prod, an expected environment mismatch, and an empty path. To manually verify missing-file rejection, run:
+
+```sh
+terraform -chdir=examples/terraform plan -var='organization=sodapopco' -var='environment=dev' -var='manifest_path=environments/missing/omd.yaml'
+```
+
+Expect a nonzero exit status and a missing-file diagnostic.
+
+For separate Terraform roots under `infrastructure/dev/`, `infrastructure/stage/`, and `infrastructure/prod/`, place each manifest alongside its root configuration and set the relative manifest path to `omd.yaml`.
+

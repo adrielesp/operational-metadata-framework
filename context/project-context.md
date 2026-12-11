@@ -12,7 +12,7 @@ The motivation is practical: an engineer should be able to identify a workload, 
 
 ## Scope and architecture
 
-The repository-owned `omd.yaml` is the canonical manifest. Structural validation happens before any platform transformation. An integration supplies the permanent company namespace and flattens nested metadata into fully qualified keys of the form `<organization>:<use-case>:<attribute>`.
+Each workload/environment target has one canonical repository-owned `omd.yaml`, selected explicitly using the organization-approved layout. Structural validation happens before any platform transformation. An integration supplies the permanent company namespace and flattens nested metadata into fully qualified keys of the form `<organization>:<use-case>:<attribute>`.
 
 The same validated values can be adapted to AWS resource tags, Kubernetes labels and annotations, and telemetry resource attributes. Platform mappings may differ in representation but must preserve semantic identity. Cost and operational usage records can later use this identity to attribute resource consumption.
 
