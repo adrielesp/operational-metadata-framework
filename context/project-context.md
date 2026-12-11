@@ -1,0 +1,40 @@
+# Project context
+
+Last reviewed: 2026-12-10
+
+## Purpose
+
+The Operational Metadata Framework (OMD) is a vendor-neutral framework intended for open-source distribution under the Apache License 2.0. The repository name is `operational-metadata-framework`.
+
+Inspired by Warner Bros. Discovery's operational metadata approach described in [The Frugal Architect](https://www.thefrugalarchitect.com/architects/tom-leaman-warner-bros-discovery.html), OMD establishes a common vocabulary for resource ownership, workload identity, provisioning, deployment environment, business impact, cost allocation and source discovery.
+
+The motivation is practical: an engineer should be able to identify a workload, find its accountable team and authoritative code, assess failure impact, and establish financial attribution without reconstructing those facts from inconsistent resource names or spreadsheets.
+
+## Scope and architecture
+
+The repository-owned `omd.yaml` is the canonical manifest. Structural validation happens before any platform transformation. An integration supplies the permanent company namespace and flattens nested metadata into fully qualified keys of the form `<organization>:<use-case>:<attribute>`.
+
+The same validated values can be adapted to AWS resource tags, Kubernetes labels and annotations, and telemetry resource attributes. Platform mappings may differ in representation but must preserve semantic identity. Cost and operational usage records can later use this identity to attribute resource consumption.
+
+The version 1.0 contract (2026-11-04; pre-release ownership amendment 2026-12-10) defines seven namespaces, ten required fields and two context-dependent fields. Workload ownership is independent of hosting and organizational hierarchy. Do not rely on historical tag-key proposals. The authoritative details live in the specification, tag reference and schema.
+
+## Intended consumers
+
+- Developers: maintain one manifest, not repeated tag definitions.
+- Platform engineering: validate metadata and implement integrations and guardrails.
+- Operations and SRE: locate ownership, source and criticality.
+- Finance and FinOps: allocate costs and investigate spend by workload and portfolio.
+- SecOps: later introduce governed security metadata in coordination with service teams.
+
+## Boundaries
+
+Version 1 does not implement data classification, access-control policy, service catalogs, shared-service metering, or a complete DevSecOps stack. These are future extensions or integration work, not current contractual promises. EKS is the first workload-platform target; ECS and EC2 may follow.
+
+## Source of truth
+
+- [Normative OMD v1 contract](../specification/omd-v1.md)
+- [Human-readable tag reference](../specification/tag-reference.md)
+- [Machine-readable schema](../schema/v1/omd.schema.json)
+- [Minimal valid manifest](../examples/minimal/omd.yaml)
+
+The [portable OMD v1 agent skill](../skills/omd-v1/SKILL.md) is a companion implementation aid. The repository contract remains authoritative. The skill routes IaC changes and reviews to framework-specific references, reuses or drafts workload manifests, validates them and prompts for unresolved facts. Centrally managed skill distribution reduces duplication; independent CI and future AWS-side controls provide enforcement.
