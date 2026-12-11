@@ -4,6 +4,8 @@
 **Ratification date:** 2026-11-04  
 **Schema version:** `1.0`
 
+**Pre-release amendment:** 2026-12-10. The required ownership field is `metadata.workload.owner`; its value MUST identify the accountable team, independent of hosting, support responsibilities or organizational hierarchy.
+
 ## 1. Purpose
 
 OMD v1 defines a portable operational metadata contract for identifying, owning, costing, provisioning, locating, and operating cloud workloads.
@@ -62,9 +64,9 @@ OMD v1 permits exactly seven use-case namespaces:
 | Namespace | Purpose |
 | --- | --- |
 | `business` | Business portfolio and market context |
-| `workload` | Technical workload identity and composition |
+| `workload` | Technical workload identity, composition and accountable ownership |
 | `deployment` | Software-development lifecycle placement |
-| `operations` | Operational accountability and failure impact |
+| `operations` | Operational characteristics and failure impact |
 | `cost` | Financial attribution and budgeting |
 | `provisioning` | Resource lifecycle-management mechanism |
 | `source` | Authoritative source location |
@@ -84,7 +86,7 @@ Every manifest MUST provide:
 | `metadata.workload.application` | `workload:application` |
 | `metadata.workload.service` | `workload:service` |
 | `metadata.deployment.environment` | `deployment:environment` |
-| `metadata.operations.owner-team` | `operations:owner-team` |
+| `metadata.workload.owner` | `workload:owner` |
 | `metadata.operations.criticality` | `operations:criticality` |
 | `metadata.cost.cost-center` | `cost:cost-center` |
 | `metadata.provisioning.managed-by` | `provisioning:managed-by` |
@@ -148,7 +150,7 @@ business-unit
 product
 application
 service
-owner-team
+owner
 cost-center
 market
 ```
@@ -251,12 +253,12 @@ metadata:
   workload:
     application: order-platform
     service: inventory-monitor
+    owner: inventory-engineering
 
   deployment:
     environment: prod
 
   operations:
-    owner-team: inventory-engineering
     criticality: tier-2
 
   cost:
@@ -272,4 +274,4 @@ metadata:
 
 ## 13. Ratification
 
-OMD v1.0 is ratified as the initial stable contract. Future changes MUST follow the versioning rules in this specification.
+OMD v1.0 was initially ratified on 2026-11-04 and amended with maintainer approval on 2026-12-10 before public release: workload ownership replaces the former operations ownership field. This is a breaking pre-release correction; older manifests require migration. After release, versioning rules apply without exception. Future changes MUST follow the versioning rules in this specification.

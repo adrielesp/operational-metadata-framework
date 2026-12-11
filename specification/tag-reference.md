@@ -2,7 +2,7 @@
 
 **Specification version:** 1.0  
 **Status:** Ratified  
-**Ratification date:** 2026-11-04
+**Ratification date:** 2026-11-04 (pre-release ownership amendment: 2026-12-10)
 
 ## Purpose
 
@@ -35,7 +35,7 @@ For a fictional company named Soda Pop Co., examples include:
 ```text
 sodapopco:workload:application
 sodapopco:workload:service
-sodapopco:operations:owner-team
+sodapopco:workload:owner
 ```
 
 The three segments have distinct purposes:
@@ -53,9 +53,9 @@ The organization namespace does not identify a business unit, product, team, sub
 | Namespace | Definition |
 | --- | --- |
 | `business` | Business portfolio and market context supported by the workload |
-| `workload` | Technical identity and composition of the workload |
+| `workload` | Technical workload identity and accountable ownership, independent of its hosting platform, infrastructure, deployment environment or organizational hierarchy |
 | `deployment` | Placement within the software-development lifecycle |
-| `operations` | Operational accountability and failure impact |
+| `operations` | Operational characteristics and failure impact |
 | `cost` | Financial attribution and budgeting |
 | `provisioning` | Mechanism that creates and manages resource lifecycle |
 | `source` | Location of authoritative application and infrastructure source |
@@ -67,7 +67,7 @@ Throughout this document, `org` is a placeholder for the permanent company names
 | Plain-language question | Relevant tags |
 | --- | --- |
 | What does this resource support? | `org:business:product`, `org:workload:application`, `org:workload:service` |
-| Which team is accountable for it? | `org:operations:owner-team` |
+| Which team is accountable for it? | `org:workload:owner` |
 | How is it managed? | `org:provisioning:managed-by` |
 | Where can its code and configuration be found? | `org:source:repository`, `org:source:path` |
 | Where is it deployed in the development lifecycle? | `org:deployment:environment` |
@@ -75,7 +75,7 @@ Throughout this document, `org` is a placeholder for the permanent company names
 | What is the impact if it fails? | `org:operations:criticality` |
 | Which part of the business does it support? | `org:business:business-unit`, `org:business:product` |
 | Which budget should receive its cost? | `org:cost:cost-center` |
-| Who should be engaged during troubleshooting? | `org:operations:owner-team` |
+| Who should be engaged during troubleshooting? | `org:workload:owner` |
 | Which service and source should be investigated? | `org:workload:application`, `org:workload:service`, `org:source:repository`, `org:source:path` |
 
 ## Baseline summary
@@ -89,7 +89,7 @@ Throughout this document, `org` is a placeholder for the permanent company names
 | `org:workload:application` | Logical application or workload | `order-platform` | Yes |
 | `org:workload:service` | Independently deployable component | `inventory-monitor` | Yes |
 | `org:deployment:environment` | Development lifecycle environment | `prod` | Yes |
-| `org:operations:owner-team` | Team operationally accountable for the resource | `inventory-engineering` | Yes |
+| `org:workload:owner` | Team accountable for the workload lifecycle | `inventory-engineering` | Yes |
 | `org:cost:cost-center` | Finance-controlled accounting identifier | `cc-1042` | Yes |
 | `org:operations:criticality` | Business impact of service failure | `tier-2` | No |
 | `org:provisioning:managed-by` | Authoritative resource lifecycle-management mechanism | `terraform` | No |
@@ -205,17 +205,17 @@ Definitions:
 
 Do not introduce synonyms such as `production`, `prd`, `qa`, or `staging` without changing the governed vocabulary.
 
-### `org:operations:owner-team`
+### `org:workload:owner`
 
 **Question answered:** Which team is accountable for this resource?
 
-The engineering or operations team accountable for the resource's lifecycle, reliability, support, and remediation.
+The team accountable for the workload throughout its lifecycle, regardless of who hosts, operates, or supports it. A centralized operations or SRE team may provide support without owning the workload.
 
 ```text
-org:operations:owner-team = inventory-engineering
+org:workload:owner = inventory-engineering
 ```
 
-`owner-team` is one concept: `owner` describes the accountability relationship, while `team` identifies the type of entity holding that responsibility.
+`owner` identifies the accountable team, not a person, account owner, infrastructure owner, or support team.
 
 The value must be a stable team identifier. It must not contain an individual's name, email address, business unit, cost center, vendor, or comma-separated list of teams.
 
@@ -356,12 +356,12 @@ metadata:
   workload:
     application: order-platform
     service: inventory-monitor
+    owner: inventory-engineering
 
   deployment:
     environment: prod
 
   operations:
-    owner-team: inventory-engineering
     criticality: tier-2
 
   cost:
@@ -383,7 +383,7 @@ sodapopco:business:product           = ecommerce-checkout
 sodapopco:workload:application       = order-platform
 sodapopco:workload:service           = inventory-monitor
 sodapopco:deployment:environment     = prod
-sodapopco:operations:owner-team      = inventory-engineering
+sodapopco:workload:owner      = inventory-engineering
 sodapopco:cost:cost-center           = cc-1042
 sodapopco:operations:criticality     = tier-2
 sodapopco:provisioning:managed-by    = terraform
@@ -440,7 +440,7 @@ org:business:product
 org:workload:application
 org:workload:service
 org:deployment:environment
-org:operations:owner-team
+org:workload:owner
 org:cost:cost-center
 org:business:market
 ```
