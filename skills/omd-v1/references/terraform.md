@@ -1,0 +1,13 @@
+# Terraform / OpenTofu: OMD integration
+
+## Select the input
+
+Read the workload manifest relative to a stable module path, not the caller’s working directory. Validate first; flatten only the nested metadata groups with the trusted organization prefix. Do not maintain a second list of OMD keys in locals.
+
+## Apply the metadata
+
+On AWS, feed the resulting map into default_tags on each relevant provider configuration, including aliases. Confirm which provider child modules receive. For a supported resource that does not inherit defaults, use its resource-specific tag or propagation mechanism with the same map; do not silently override governed values.
+
+## Verify coverage
+
+Inspect a saved plan using the matching CLI’s show -json. Compare effective tags (tags_all where exposed) or resource-specific tag blocks to the expected map. Test a default-tagged resource and an explicit-tag exception. Unknown values are unverified, not passes; keep plan artifacts private.
