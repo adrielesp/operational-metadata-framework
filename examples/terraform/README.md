@@ -33,3 +33,7 @@ Expect a nonzero exit status and a missing-file diagnostic.
 
 For separate Terraform roots under `infrastructure/dev/`, `infrastructure/stage/`, and `infrastructure/prod/`, place each manifest alongside its root configuration and set the relative manifest path to `omd.yaml`.
 
+## Custom tags
+
+From the repository root validate `examples/custom-tags/omd.yaml` against `schema/v1.1/omd.schema.json`. In this module run `terraform test` or `terraform plan -var=organization=sodapopco -var=environment=prod -var=manifest_path=../custom-tags/omd.yaml`. Expect ten baseline and two custom tags. Check final resource tags for conflicts and service limits separately.
+

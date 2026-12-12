@@ -150,7 +150,7 @@ Never include secrets, credentials, personally identifiable information, or sens
 
 ## Project status
 
-OMD v1.0 was ratified on November 4, 2026. The pre-release contract was amended on December 10, 2026 to use workload ownership. Older manifests must migrate to the new field before validation. The skill ships implementation guidance, not tested production integrations. Executable IaC examples, telemetry enrichment and pipeline controls will be added incrementally.
+OMD v1.0 was ratified on November 4, 2026. The pre-release contract was amended on December 10, 2026 to use workload ownership. Older manifests must migrate to the new field before validation. The skill ships implementation guidance, not tested production integrations. Terraform and telemetry examples are available; pipeline controls remain separate.
 
 ## License
 
@@ -184,3 +184,20 @@ Each manifest is complete and declares its own `deployment.environment`. Agents 
 See the [AWS tagging and OpenTelemetry example](examples/aws-telemetry/README.md) to follow one manifest into a resource plan and a locally exported span event.
 
 From the repository root, create and activate a Python virtual environment. With pip 25.1 or newer, run `python -m pip install --group test`, then `pytest -v`. The suite checks the published minimal example and single-fault YAML fixtures against the repository schema. Catalog membership and contextual requirements need separate checks.
+
+## Self-service custom tags (OMD 1.1)
+
+Keep existing 1.0 manifests unchanged. To opt in, upgrade the tooling, set `schema-version: "1.1"` and add this beside `metadata`:
+
+```yaml
+custom-tags:
+  feature: stock-alerts
+  release-track: canary
+```
+
+Teams can add keys without a schema update or approval. The framework generates `sodapopco:custom:feature` and `sodapopco:custom:release-track` alongside the baseline. Custom tags stay out of automatic telemetry. See the [contract](specification/omd-v1.1.md) and [complete example](examples/custom-tags/omd.yaml).
+
+```sh
+check-jsonschema --schemafile schema/v1.1/omd.schema.json examples/custom-tags/omd.yaml
+python skills/omd-v1/scripts/omd.py flatten examples/custom-tags/omd.yaml --organization sodapopco
+```

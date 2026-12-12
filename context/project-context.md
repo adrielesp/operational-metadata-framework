@@ -40,3 +40,5 @@ Version 1 does not implement data classification, access-control policy, service
 - [Minimal valid manifest](../examples/minimal/omd.yaml)
 
 The [portable OMD v1 agent skill](../skills/omd-v1/SKILL.md) is a companion implementation aid. The repository contract remains authoritative. The skill routes IaC changes and reviews to framework-specific references, reuses or drafts workload manifests, validates them and prompts for unresolved facts. Centrally managed skill distribution reduces duplication; independent CI and future AWS-side controls provide enforcement.
+
+OMD [1.1](../specification/omd-v1.1.md) adds optional self-service `custom-tags` alongside strict `metadata`. Use the [1.1 schema](../schema/v1.1/omd.schema.json) only for 1.1 manifests.

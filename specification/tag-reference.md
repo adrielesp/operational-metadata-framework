@@ -465,3 +465,7 @@ Planned integrations include:
 - Kubernetes label and annotation mappings
 - OpenTelemetry resource-attribute mappings
 - CI/CD validation examples
+
+## Team-defined tags (1.1 only)
+
+The baseline above is unchanged. [Custom tags](omd-v1.1.md) use `<organization>:custom:<key>`. Teams own their definitions. Use them for local questions such as “Which release track is this workload on?”
