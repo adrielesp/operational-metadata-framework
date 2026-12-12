@@ -14,7 +14,7 @@ For normative behavior, read [OMD v1.0](specification/omd-v1.md), [tag reference
 ## Development rules
 
 - Preserve ratified v1.0 behavior unless the maintainer explicitly approves a versioned change.
-- Keep `omd.yaml` the workload metadata source of truth. Do not require duplicate manually maintained tag maps.
+- Keep one complete `omd.yaml` per workload/environment target. Resolve exactly one manifest using the approved layout; verify the environment against independent deployment configuration and stop on missing, ambiguous or mismatched selection. Do not require duplicate manually maintained tag maps.
 - Validate manifests before deriving metadata or deploying. Reject unknown keys, invalid values and duplicate YAML mapping keys; distinguish structural, contextual and catalog validation.
 - Supply the organization namespace from centrally controlled configuration. Do not invent real ownership, financial identifiers, criticality or catalog entries.
 - Keep integrations small, composable, testable and platform-specific. Verify provider constraints and document unsupported resource types, inheritance and propagation.

@@ -155,3 +155,32 @@ OMD v1.0 was ratified on November 4, 2026. The pre-release contract was amended 
 ## License
 
 This project is intended to use the Apache License 2.0 before public release.
+
+## Adding or changing an OMD attribute
+
+- [ ] **Explain the need.** Name the question the attribute answers and who will use the answer. Check the [tag reference](specification/tag-reference.md) for an existing field before proposing another.
+- [ ] **Define the rule.** Specify the namespace, key, allowed values, and whether the field is required, optional, or required under a stated condition. Document its meaning in the tag reference and its requirements in the [specification](specification/omd-v1.md). Distinguish what the schema can check from what needs workload or catalog context.
+- [ ] **Plan compatibility and rollout.** Obtain maintainer approval for the versioned change. A new required field needs a major version because existing manifests omit it. A compatible optional addition may use a minor version, but older validators reject unknown keys: update consumers to support the new version before workloads emit the field.
+- [ ] **Update the artifacts together.** Update the versioned schema, examples, and the skill’s bundled specification and schema. Change the skill instructions only if the agent workflow changes. Keep optional fields out of the minimal example; show them in the complete fixture.
+- [ ] **Verify the intended behavior.** Add a passing case and a failing case for each new rule. If a field is optional, verify that omission still passes. Run `pytest -v` and review the contract, schema, and tests in the same pull request.
+
+## Manifest locations and deployment environments
+
+Single-target repositories default to root-level `omd.yaml`. Multi-environment repositories may use a consistent organization-approved layout:
+
+```text
+inventory-monitor/
+├── src/
+└── infrastructure/
+    ├── dev/omd.yaml
+    ├── stage/omd.yaml
+    └── prod/omd.yaml
+```
+
+Each manifest is complete and declares its own `deployment.environment`. Agents and pipelines must select exactly one manifest for the workload and independently configured target environment. Reject missing, ambiguous or mismatched selections; never merge or fall back. See the [Terraform example](examples/terraform/README.md).
+
+## Run schema regression tests
+
+See the [AWS tagging and OpenTelemetry example](examples/aws-telemetry/README.md) to follow one manifest into a resource plan and a locally exported span event.
+
+From the repository root, create and activate a Python virtual environment. With pip 25.1 or newer, run `python -m pip install --group test`, then `pytest -v`. The suite checks the published minimal example and single-fault YAML fixtures against the repository schema. Catalog membership and contextual requirements need separate checks.

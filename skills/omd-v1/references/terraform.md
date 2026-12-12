@@ -2,7 +2,7 @@
 
 ## Select the input
 
-Read the workload manifest relative to a stable module path, not the caller’s working directory. Validate first; flatten only the nested metadata groups with the trusted organization prefix. Do not maintain a second list of OMD keys in locals.
+Read the selected workload/environment manifest relative to a stable module path, not the caller’s working directory. Require one explicit selection and an independently configured target environment; verify they match before deriving tags. Never fall back or merge manifests. Validate first; flatten only the nested metadata groups with the trusted organization prefix. Do not maintain a second list of OMD keys in locals.
 
 ## Apply the metadata
 

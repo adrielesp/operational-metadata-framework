@@ -17,6 +17,8 @@ The installed skill's utility is not evidence that an equivalent utility or CI i
 
 ## Next: test and refine v1
 
+- [x] Add initial automated structural regression tests, including negative fixtures checked against the expected field and schema rule.
+
 - [ ] Add committed positive and negative manifest fixtures covering all seven namespaces, controlled values, both conditional fields, malformed YAML, duplicates, unsupported versions and identifier/path boundaries.
 - [ ] Add reproducible validation commands and check-jsonschema integration.
 - [ ] Review contextual/catalog checks and any schema/contract mismatches (e.g., relative path traversal and source paths). Propose corrections explicitly; do not silently revise ratified behavior.
@@ -26,6 +28,8 @@ Acceptance: deterministic validation results, explicit contextual checks, useful
 
 ## Then: infrastructure and telemetry
 
+- [x] Document multi-environment selection and add plan-only example checks.
+- [ ] Verify Terraform environment-selection tests locally (CLI unavailable here).
 - [ ] Build Terraform/OpenTofu reference integration for dynamic flattening, AWS provider default tags and explicit resource exceptions.
 - [ ] After initial schema and Terraform/OpenTofu tests pass, evaluate Jev for advisory semantic validation, discovery and remediation recommendations; retain deterministic validation and human approval of authoritative facts.
 - [ ] Test executable AWS CDK and other IaC integration examples; the skill's written reference guides are not verified deployment implementations.
@@ -45,5 +49,7 @@ Acceptance: a single validated manifest produces consistent metadata across supp
 - [ ] Prepare public release: license, contribution guidance, attribution/NOTICE as needed, reproducible examples, and documentation.
 
 ## Maintenance
+
+The Python reference workload now consumes the validated `otel-env` projection. Its local span test covers identity and activity; measuring shared compute usage remains separate.
 
 Update this file when milestone status changes. Record evidence and remaining limitations. Keep priorities flexible; no dates or release promises are implied by this sequence.

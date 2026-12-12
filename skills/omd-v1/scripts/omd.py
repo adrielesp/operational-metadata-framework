@@ -34,9 +34,10 @@ UniqueLoader.add_constructor(yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG, uni
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=["validate", "flatten"])
+    parser.add_argument("command", choices=["validate", "flatten", "otel-env"])
     parser.add_argument("manifest", type=Path)
     parser.add_argument("--organization")
+    parser.add_argument("--environment", help="Independent deployment target for otel-env")
     args = parser.parse_args()
     try:
         schema = json.loads((Path(__file__).resolve().parent.parent / "references" / "omd.schema.json").read_text())
@@ -52,7 +53,20 @@ def main():
             print("PASS: OMD v1.0 structural validation. Contextual and catalog checks remain separate.")
             return 0
         if not args.organization or not re.fullmatch(r"[a-z0-9](?:[a-z0-9-]*[a-z0-9])?", args.organization):
-            parser.error("flatten requires a valid centrally configured --organization")
+            parser.error(f"{args.command} requires a valid centrally configured --organization")
+        if args.command == "otel-env":
+            metadata = manifest["metadata"]
+            if not args.environment or metadata["deployment"]["environment"] != args.environment:
+                parser.error("Manifest environment does not match deployment target or target is missing.")
+            attrs = {
+                "service.name": metadata["workload"]["service"],
+                "service.namespace": metadata["workload"]["application"],
+                "deployment.environment.name": args.environment,
+                f"{args.organization}.workload.owner": metadata["workload"]["owner"],
+                f"{args.organization}.cost.cost-center": metadata["cost"]["cost-center"],
+            }
+            print(",".join(f"{key}={attrs[key]}" for key in sorted(attrs)))
+            return 0
         tags = {
             f"{args.organization}:{namespace}:{attribute}": value
             for namespace, attributes in manifest["metadata"].items()

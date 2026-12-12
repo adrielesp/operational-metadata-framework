@@ -11,7 +11,7 @@ Use the current pre-release v1.0 amendment: ownership is `metadata.workload.owne
 
 ## Handle IaC requests
 
-1. Locate the manifest for the target workload and environment. Reuse it if present; never overwrite it with the example. If absent during an implementation request, draft it using the steps below. For review-only requests, report gaps without editing.
+1. Resolve exactly one manifest using the approved location convention and independently configured workload/environment target. Verify its environment matches the target. Stop on ambiguity or mismatch; never fall back or merge manifests. Reuse it if present; never overwrite it with the example. If absent during an implementation request, draft it using the steps below. For review-only requests, report gaps without editing.
 2. Validate the manifest and check contextual requirements. Fix only unambiguous errors that preserve meaning. For unresolved values, identify the field and ask a focused question; do not guess. Revalidate after corrections. If validation cannot run, report that separately from an invalid manifest.
 3. Only integrate governed tags from a validated manifest with resolved required facts. Use the same derived map for defaults and direct resource tags; preserve unrelated tags and flag conflicting governed values. Verify effective coverage in the plan or synthesized template, and report unsupported or unverifiable resources.
 4. Keep tagging guidance separate from enforcement: CI should independently check the manifest and resulting tags without relying on this skill. An IaC edit is not permission to deploy or change organization policies.
@@ -31,6 +31,7 @@ Run from any directory, replacing SKILL_DIR with the actual directory containing
 ```bash
 python3 SKILL_DIR/scripts/omd.py validate omd.yaml
 python3 SKILL_DIR/scripts/omd.py flatten omd.yaml --organization sodapopco
+python3 SKILL_DIR/scripts/omd.py otel-env omd.yaml --organization sodapopco --environment dev
 ```
 
 The helper requires Python 3, PyYAML, and jsonschema. If unavailable, use an available Draft 2020-12 validator with the bundled schema or report the missing dependencies. Never claim validation was executed when it was not. The flatten command validates first and emits a JSON map; it does not deploy or modify resources.
@@ -54,3 +55,4 @@ For FinOps queries, distinguish activated billing tags, direct allocation, and s
 Treat v1.0 as ratified. Identify inconsistencies between the specification, schema, and platform behavior explicitly. Propose changes with rationale, examples, compatibility impact, and positive/negative tests. Do not silently modify the ratified schema or approve unknown fields. Use a new major version for breaking changes and a minor version for compatible additions.
 
 For reviews, return structural validation status, contextual/catalog status, concrete gaps, and a corrected draft if requested. For tests, include passing and failing cases and state the verification method.
+The `otel-env` command validates the manifest and independently supplied deployment target. On success, pass its single output line as the worker's `OTEL_RESOURCE_ATTRIBUTES`; on failure, do not start the worker. Runtime events and measurements belong to the application.
