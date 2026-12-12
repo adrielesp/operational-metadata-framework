@@ -40,9 +40,13 @@ def main():
     parser.add_argument("--environment", help="Independent deployment target for otel-env")
     args = parser.parse_args()
     try:
-        schema = json.loads((Path(__file__).resolve().parent.parent / "references" / "omd.schema.json").read_text())
-        Draft202012Validator.check_schema(schema)
         manifest = yaml.load(args.manifest.read_text(), Loader=UniqueLoader)
+        version = manifest.get("schema-version") if isinstance(manifest, dict) else None
+        schemas = {"1.0": "omd.schema.json", "1.1": "omd-1.1.schema.json"}
+        if not isinstance(version, str) or version not in schemas:
+            raise ValueError("schema-version: expected '1.0' or '1.1'")
+        schema = json.loads((Path(__file__).resolve().parent.parent / "references" / schemas[version]).read_text())
+        Draft202012Validator.check_schema(schema)
         errors = sorted(Draft202012Validator(schema).iter_errors(manifest), key=lambda e: tuple(map(str, e.absolute_path)))
         if errors:
             for error in errors:
@@ -50,7 +54,7 @@ def main():
                 print(f"{path}: {error.message}", file=sys.stderr)
             return 1
         if args.command == "validate":
-            print("PASS: OMD v1.0 structural validation. Contextual and catalog checks remain separate.")
+            print(f"PASS: OMD v{version} structural validation. Contextual and catalog checks remain separate.")
             return 0
         if not args.organization or not re.fullmatch(r"[a-z0-9](?:[a-z0-9-]*[a-z0-9])?", args.organization):
             parser.error(f"{args.command} requires a valid centrally configured --organization")
@@ -72,6 +76,8 @@ def main():
             for namespace, attributes in manifest["metadata"].items()
             for attribute, value in attributes.items()
         }
+        for key, value in manifest.get("custom-tags", {}).items():
+            tags[f"{args.organization}:custom:{key}"] = value
         print(json.dumps(tags, indent=2, sort_keys=True))
         return 0
     except (OSError, ValueError, yaml.YAMLError) as exc:

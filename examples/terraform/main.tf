@@ -36,18 +36,32 @@ variable "environment" {
 }
 
 locals {
-  metadata = yamldecode(file("${path.module}/${var.manifest_path}")).metadata
-  tags = tomap(merge([
+  manifest = yamldecode(file("${path.module}/${var.manifest_path}"))
+  metadata = local.manifest.metadata
+  governed = tomap(merge([
     for namespace, attributes in local.metadata : {
       for attribute, value in attributes :
       "${var.organization}:${namespace}:${attribute}" => value
     }
   ]...))
+  custom = {
+    for key, value in try(local.manifest["custom-tags"], {}) :
+    "${var.organization}:custom:${key}" => value
+  }
+  tags = tomap(merge(local.governed, local.custom))
 }
 
 output "tags" {
   description = "Derived OMD tags. No infrastructure is created."
   value       = local.tags
+
+  precondition {
+    condition = (
+      local.manifest["schema-version"] == "1.1" ||
+      (local.manifest["schema-version"] == "1.0" && !can(local.manifest["custom-tags"]))
+    )
+    error_message = "Use OMD 1.0 or 1.1; custom-tags requires 1.1."
+  }
 
   precondition {
     condition     = local.metadata.deployment.environment == var.environment

@@ -91,3 +91,18 @@ run "empty_manifest_path" {
   expect_failures = [var.manifest_path]
 }
 
+run "custom_tags" {
+  command = plan
+  variables {
+    environment   = "prod"
+    manifest_path = "../custom-tags/omd.yaml"
+  }
+  assert {
+    condition = output.tags == tomap(merge(run.minimal.tags, {
+      "sodapopco:custom:feature"       = "stock-alerts"
+      "sodapopco:custom:release-track" = "canary"
+    }))
+    error_message = "Custom tags must extend the unchanged baseline."
+  }
+}
+

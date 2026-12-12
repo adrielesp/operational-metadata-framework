@@ -53,3 +53,8 @@ Acceptance: a single validated manifest produces consistent metadata across supp
 The Python reference workload now consumes the validated `otel-env` projection. Its local span test covers identity and activity; measuring shared compute usage remains separate.
 
 Update this file when milestone status changes. Record evidence and remaining limitations. Keep priorities flexible; no dates or release promises are implied by this sequence.
+
+## v1.1.0 — Custom tags
+
+- [x] Add version-aware validation, self-service tags and Terraform mapping.
+- [ ] Verify Terraform plans and target-specific tag budgets before rollout. ABAC examples are separate.

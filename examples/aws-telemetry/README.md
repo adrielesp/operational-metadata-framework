@@ -18,3 +18,5 @@ Expect twelve OMD tags for the complete fixture, including market and source pat
 The verifier compares Lambda's planned resource attributes with the framework helper's output for the same plan inputs. It also checks the effective bucket and Lambda tags, ASG tag propagation, and the locally exported resource and event. This demonstrates planned configuration, not live propagation. A real Lambda deployment must package the SDK and configure its exporter.
 
 Only service, application namespace, environment, owner and cost center are exposed to telemetry. The v1 identifier syntax excludes commas and equals signs in these values. Review escaping before extending the mapping. Do not use request IDs or caller identity as metric labels. Use workload identity to join metered CPU/memory or other usage to billing periods and cost pools; a span's elapsed time is not CPU usage or a bill.
+
+For 1.1 validate `examples/custom-tags/omd.yaml` with `schema/v1.1/omd.schema.json` from the repository root. Repeat the prod plan with `manifest_path=../custom-tags/omd.yaml`. Expect two extra custom tags and no additional OMD telemetry attributes.

@@ -37,3 +37,5 @@ Use concise Markdown, explicit examples, and evidence-backed technical claims. D
 - Never include secrets, credentials, personally identifiable information, or sensitive business data in OMD metadata.
 - Use fictional organizational identifiers and configurations in illustrative examples and test fixtures. Legitimate internal operational metadata may be used in appropriately secured adopter repositories and systems.
 - Flag suspected sensitive information without reproducing its values.
+
+For 1.1 read specification/omd-v1.1.md and schema/v1.1/omd.schema.json. Preserve strict 1.0 validation. Allow team-defined keys only under root custom-tags in 1.1; never require per-key approval or add them to telemetry automatically.

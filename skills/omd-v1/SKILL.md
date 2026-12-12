@@ -1,6 +1,6 @@
 ---
 name: omd-v1
-description: Author, validate, troubleshoot, and integrate OMD v1.0 manifests. Use whenever creating, changing, or reviewing infrastructure as code in an OMD-governed workload, including Terraform, OpenTofu, and AWS CDK, even if tagging is not mentioned or omd.yaml is missing. Also use for Kubernetes metadata, telemetry attributes, FinOps queries, and OMD contract reviews or tests.
+description: Author, validate, troubleshoot, and integrate OMD 1.0 and 1.1 manifests. Use whenever creating, changing, or reviewing infrastructure as code in an OMD-governed workload, including Terraform, OpenTofu, and AWS CDK, even if tagging is not mentioned or omd.yaml is missing. Also use for Kubernetes metadata, telemetry attributes, FinOps queries, and OMD contract reviews or tests.
 ---
 
 # OMD v1
@@ -9,11 +9,13 @@ Read [the ratified specification](references/omd-v1.md) before making conformanc
 
 Use the current pre-release v1.0 amendment: ownership is `metadata.workload.owner`, a stable accountable team identifier. Reject the former ownership path; migrate it only with authorized edits and revalidate. Do not infer ownership from hosting or support teams.
 
+For 1.1 read [the extension](references/omd-v1.1.md) and [matching schema](references/omd-1.1.schema.json). Apply validated root custom-tags alongside baseline tags as `<organization>:custom:<key>` without key registration. Never export them automatically to telemetry. Keep 1.0 strict.
+
 ## Handle IaC requests
 
 1. Resolve exactly one manifest using the approved location convention and independently configured workload/environment target. Verify its environment matches the target. Stop on ambiguity or mismatch; never fall back or merge manifests. Reuse it if present; never overwrite it with the example. If absent during an implementation request, draft it using the steps below. For review-only requests, report gaps without editing.
 2. Validate the manifest and check contextual requirements. Fix only unambiguous errors that preserve meaning. For unresolved values, identify the field and ask a focused question; do not guess. Revalidate after corrections. If validation cannot run, report that separately from an invalid manifest.
-3. Only integrate governed tags from a validated manifest with resolved required facts. Use the same derived map for defaults and direct resource tags; preserve unrelated tags and flag conflicting governed values. Verify effective coverage in the plan or synthesized template, and report unsupported or unverifiable resources.
+3. Only integrate governed and version-supported custom tags from a validated manifest with resolved required facts. Use the same derived map for defaults and direct resource tags; preserve unrelated tags and flag conflicting governed values. Verify effective coverage in the plan or synthesized template, and report unsupported or unverifiable resources.
 4. Keep tagging guidance separate from enforcement: CI should independently check the manifest and resulting tags without relying on this skill. An IaC edit is not permission to deploy or change organization policies.
 
 ## Create or revise manifests
