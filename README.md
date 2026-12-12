@@ -38,7 +38,7 @@ sodapopco:provisioning:managed-by = terraform
 | `use-case`     | Controlled functional purpose and governance area |
 | `attribute`    | Specific fact recorded about the resource         |
 
-Use-case namespaces are centrally controlled. Application teams select approved keys and values; they do not create new namespaces independently.
+OMD governs the baseline namespaces, keys, and values. In v1.1, teams can define their own keys in the reserved `custom` namespace without central registration or approval.
 
 ## Approved version 1 use-case namespaces
 
@@ -103,11 +103,31 @@ metadata:
     path: services/inventory-monitor
 ```
 
+## Self-service custom tags in OMD v1.1
+
+OMD v1.1 adds the optional root-level `custom-tags` map. Existing v1.0 manifests remain valid with the v1.0 schema. To opt in, update your validators and IaC integrations to support v1.1, then set `schema-version: "1.1"` and add `custom-tags` alongside the existing `metadata` block.
+
+For example, add this block at the root of a complete v1.1 manifest:
+
+```yaml
+custom-tags:
+  feature: stock-alerts
+  release-track: canary
+```
+
+With `sodapopco` as the configured organization prefix, these become `sodapopco:custom:feature=stock-alerts` and `sodapopco:custom:release-track=canary`.
+
+- Use lowercase keys that start with a letter and contain only ASCII letters, digits, and single internal hyphens. Values must be nonblank, single-line strings without tabs. Quote values that YAML could interpret as numbers, dates, or booleans.
+- Apply custom tags as workload-wide defaults on supported resources. Keep resource-specific tags in IaC. Omit the map or use an empty map when no custom tags are needed.
+- Check the combined tags for conflicting values and platform-specific limits before deployment. Custom tags are excluded from automatic telemetry export.
+
 ## Documentation
 
 - [OMD v1.0 specification](specification/omd-v1.md) — normative contract and conformance requirements
 - [Tag reference](specification/tag-reference.md) — intent, definitions, controlled values, examples, and governance
-- [JSON Schema](schema/v1/omd.schema.json) — machine-readable validation contract
+- [OMD v1.0 JSON Schema](schema/v1/omd.schema.json) — machine-readable validation contract
+- [OMD v1.1 JSON Schema](schema/v1.1/omd.schema.json) — validation contract for the custom-tag extension
+- [Custom tags example](examples/custom-tags/omd.yaml) — complete v1.1 manifest
 - [Minimal manifest](examples/minimal/omd.yaml) — smallest conforming example
 
 ## Development context
@@ -150,13 +170,13 @@ Never include secrets, credentials, personally identifiable information, or sens
 
 ## Project status
 
-OMD v1.0 was ratified on November 4, 2026. The pre-release contract was amended on December 10, 2026 to use workload ownership. Older manifests must migrate to the new field before validation. The skill ships implementation guidance, not tested production integrations. Executable IaC examples, telemetry enrichment and pipeline controls will be added incrementally.
+OMD v1.0 was ratified on November 4, 2026. The pre-release contract was amended on December 10, 2026 to use workload ownership. Manifests using the former ownership field must migrate before validation. OMD v1.1 adds self-service custom tags as an opt-in extension. The skill ships implementation guidance, not tested production integrations. Executable IaC examples, telemetry enrichment and pipeline controls will be added incrementally.
 
 ## License
 
 This project is intended to use the Apache License 2.0 before public release.
 
-## Adding or changing an OMD attribute
+## Adding or changing a governed OMD attribute
 
 - [ ] **Explain the need.** Name the question the attribute answers and who will use the answer. Check the [tag reference](specification/tag-reference.md) for an existing field before proposing another.
 - [ ] **Define the rule.** Specify the namespace, key, allowed values, and whether the field is required, optional, or required under a stated condition. Document its meaning in the tag reference and its requirements in the [specification](specification/omd-v1.md). Distinguish what the schema can check from what needs workload or catalog context.
