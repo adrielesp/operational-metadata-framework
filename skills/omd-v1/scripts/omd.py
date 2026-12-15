@@ -38,6 +38,10 @@ def main():
     parser.add_argument("manifest", type=Path)
     parser.add_argument("--organization")
     parser.add_argument("--environment", help="Independent deployment target for otel-env")
+    parser.add_argument(
+        "--schema-root", type=Path,
+        help="Framework schema directory containing v1/ and v1.1/",
+    )
     args = parser.parse_args()
     try:
         manifest = yaml.load(args.manifest.read_text(), Loader=UniqueLoader)
@@ -45,7 +49,16 @@ def main():
         schemas = {"1.0": "omd.schema.json", "1.1": "omd-1.1.schema.json"}
         if not isinstance(version, str) or version not in schemas:
             raise ValueError("schema-version: expected '1.0' or '1.1'")
-        schema = json.loads((Path(__file__).resolve().parent.parent / "references" / schemas[version]).read_text())
+        if args.schema_root is None:
+            schema_path = Path(__file__).resolve().parents[1] / "references" / schemas[version]
+        else:
+            directory = {"1.0": "v1", "1.1": "v1.1"}[version]
+            schema_path = args.schema_root.resolve() / directory / "omd.schema.json"
+        if not schema_path.is_file():
+            raise ValueError(f"OMD schema file not found: {schema_path}")
+        if args.command == "validate":
+            print(f"OMD schema file found: {schema_path}")
+        schema = json.loads(schema_path.read_text(encoding="utf-8"))
         Draft202012Validator.check_schema(schema)
         errors = sorted(Draft202012Validator(schema).iter_errors(manifest), key=lambda e: tuple(map(str, e.absolute_path)))
         if errors:
