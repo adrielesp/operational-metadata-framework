@@ -1,4 +1,4 @@
-"""Expose the framework OMD validator and flattener to Terraform."""
+"""Expose the framework OMD AWS renderer to Terraform."""
 import json
 from pathlib import Path
 import subprocess
@@ -8,7 +8,8 @@ query = json.load(sys.stdin)
 framework_root = Path(__file__).resolve().parents[4]
 helper = framework_root / "skills" / "omd-v1" / "scripts" / "omd.py"
 result = subprocess.run(
-    [sys.executable, str(helper), "flatten", query["manifest"],
+    [sys.executable, str(helper), "render", query["manifest"],
+     "--target", "aws", "--environment", query["environment"],
      "--organization", query["organization"],
      "--schema-root", str(framework_root / "schema")],
     capture_output=True,
@@ -17,8 +18,4 @@ result = subprocess.run(
 if result.returncode:
     sys.exit(result.stderr.strip())
 
-tags = json.loads(result.stdout)
-environment_key = f"{query['organization']}:deployment:environment"
-if tags[environment_key] != query["environment"]:
-    sys.exit("OMD manifest environment does not match the configured target.")
-print(json.dumps({"tags": json.dumps(tags)}))
+print(json.dumps({"tags": result.stdout.strip()}))

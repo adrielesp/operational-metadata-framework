@@ -40,6 +40,16 @@ Acceptance: deterministic validation results, explicit contextual checks, useful
 
 Acceptance: a single validated manifest produces consistent metadata across supported targets, with coverage limitations documented and tested.
 
+## Cloud rendering and enforcement
+
+- [x] Add explicit AWS rendering for OMD v1.0 and v1.1 to the shared helper. Test the ASG adapter locally against the canonical schemas.
+- [ ] Run the same renderer in shared CI before planning. Verify effective per-resource tags after merging team defaults, resource tags and OMD. Check collisions, service limits, ASG propagation and EBS volume tags.
+- [ ] **GCP labels** — join organization, namespace and attribute with hyphens. Check the rendered key and value against label syntax and the 63-character limits. Reject collisions and exercise an actual workload in a sandbox.
+- [ ] **GCP Resource Manager tags** — model key and value definitions, binding permissions and inheritance separately. Verify provider restrictions and effective bindings.
+- [ ] **Azure Resource Manager** — validate key and value lengths by resource type, including storage accounts. Test case-insensitive key collisions with existing team tags and verify deployed tags.
+
+For each target, require local and CI parity, boundary tests, actionable errors and a sandbox readback before rollout. Reject invalid output without truncating values or dropping tags.
+
 ## Later
 
 - [ ] Introduce Checkov/ASH and evaluate the AWS Labs DevSecOps pipeline template.
