@@ -30,6 +30,10 @@ This is the initial consolidated decision record. Status describes project decis
 
 | ADR-023 | Accepted (2026-12-11) | Allow complete manifests per workload/environment in an organization-approved layout; require explicit selection and independent environment matching. No inheritance or schema changes; preserve root-level single-target support. |
 
+## Shared cloud rendering (2026-12-15)
+
+Use an explicit target after structural validation so OMD v1.0 and v1.1 can retain their portable contracts. Keep flattening available to existing consumers. Use the same AWS renderer locally and in CI. For future GCP labels, join the three segments with hyphens and reject collisions. Resource integrations must check the final merged set.
+
 ## Recording future decisions
 
 Assign the next identifier. Record date, status (proposed, accepted, superseded or rejected), context, decision, alternatives, consequences, and affected contract/version. Preserve superseded entries and link their replacements. Do not present an unapproved proposal as accepted.

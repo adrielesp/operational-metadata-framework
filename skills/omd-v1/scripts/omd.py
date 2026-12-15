@@ -32,17 +32,38 @@ def unique_mapping(loader, node):
 UniqueLoader.add_constructor(yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG, unique_mapping)
 
 
+def render_aws(tags):
+    """Check the derived OMD map against common AWS resource tag limits."""
+    if len(tags) > 50:
+        raise ValueError(f"AWS received {len(tags)} OMD tags, maximum 50")
+    for key, value in tags.items():
+        for field, text, limit in (("key", key, 128), ("value", value, 256)):
+            if len(text) > limit:
+                raise ValueError(f"AWS {key}: {field} has {len(text)} characters, maximum {limit}")
+            if text.lower().startswith("aws:"):
+                raise ValueError(f"AWS {key}: {field} uses reserved prefix aws:")
+            for char in text:
+                if not (char.isalnum() or char in " _.:/=+-@"):
+                    raise ValueError(f"AWS {key}: invalid {field} character U+{ord(char):04X}")
+    return tags
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=["validate", "flatten", "otel-env"])
+    parser.add_argument("command", choices=["validate", "flatten", "render", "otel-env"])
     parser.add_argument("manifest", type=Path)
     parser.add_argument("--organization")
-    parser.add_argument("--environment", help="Independent deployment target for otel-env")
+    parser.add_argument("--environment", help="Expected environment for render or otel-env")
     parser.add_argument(
         "--schema-root", type=Path,
         help="Framework schema directory containing v1/ and v1.1/",
     )
+    parser.add_argument("--target", choices=["aws"], help="Cloud target for render")
     args = parser.parse_args()
+    if args.command == "render" and not args.target:
+        parser.error("render requires --target")
+    if args.command != "render" and args.target:
+        parser.error("--target applies only to render")
     try:
         manifest = yaml.load(args.manifest.read_text(), Loader=UniqueLoader)
         version = manifest.get("schema-version") if isinstance(manifest, dict) else None
@@ -91,6 +112,11 @@ def main():
         }
         for key, value in manifest.get("custom-tags", {}).items():
             tags[f"{args.organization}:custom:{key}"] = value
+        if args.command == "render":
+            if not args.environment or manifest["metadata"]["deployment"]["environment"] != args.environment:
+                raise ValueError("Manifest environment does not match deployment target or target is missing.")
+            tags = render_aws(tags)
+            print(f"PASS: {schema_path} validated. Rendered {len(tags)} AWS tags.", file=sys.stderr)
         print(json.dumps(tags, indent=2, sort_keys=True))
         return 0
     except (OSError, ValueError, yaml.YAMLError) as exc:
