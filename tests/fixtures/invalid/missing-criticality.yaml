@@ -1,0 +1,25 @@
+schema-version: "1.0"
+
+metadata:
+  business:
+    business-unit: digital-commerce
+    product: ecommerce-checkout
+
+  workload:
+    application: order-platform
+    service: inventory-monitor
+    owner: inventory-engineering
+
+  deployment:
+    environment: prod
+
+  operations: {}
+
+  cost:
+    cost-center: cc-1042
+
+  provisioning:
+    managed-by: terraform
+
+  source:
+    repository: applications/order-platform

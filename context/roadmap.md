@@ -19,9 +19,9 @@ The installed skill's utility is not evidence that an equivalent utility or CI i
 
 - [x] Add initial automated structural regression tests, including negative fixtures checked against the expected field and schema rule.
 
-- [ ] Add committed positive and negative manifest fixtures covering all seven namespaces, controlled values, both conditional fields, malformed YAML, duplicates, unsupported versions and identifier/path boundaries.
-- [ ] Add reproducible validation commands and check-jsonschema integration.
-- [ ] Review contextual/catalog checks and any schema/contract mismatches (e.g., relative path traversal and source paths). Propose corrections explicitly; do not silently revise ratified behavior.
+- [x] Add committed positive and negative manifest fixtures covering all seven namespaces, controlled values, both conditional fields, malformed YAML, duplicates, unsupported versions and identifier/path boundaries. Fixtures cover what the current schema enforces; cases the schema wrongly accepts are listed as mismatches below.
+- [x] Add reproducible validation commands and check-jsonschema integration. `pytest` runs check-jsonschema against every fixture; no CI runs it yet.
+- [ ] Review contextual/catalog checks and any schema/contract mismatches (e.g., relative path traversal and source paths). Propose corrections explicitly; do not silently revise ratified behavior. Mismatches found 2026-12-16 await a maintainer decision: `source.path` and `source.repository` accept `.` and `..` segments, and Python `jsonschema` accepts a trailing newline that check-jsonschema rejects.
 - [ ] Exercise the skill independently on representative workload repositories and review misleading or incomplete outputs.
 
 Acceptance: deterministic validation results, explicit contextual checks, useful error messages, and the contract, schema and examples aligned.

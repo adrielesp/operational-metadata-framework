@@ -1,0 +1,26 @@
+schema-version: "1.0"
+
+metadata:
+  business:
+    business-unit: digital-commerce
+    product: a1-b2-c3
+
+  workload:
+    application: order-platform
+    service: inventory-monitor
+    owner: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+
+  deployment:
+    environment: prod
+
+  operations:
+    criticality: tier-2
+
+  cost:
+    cost-center: "1042"
+
+  provisioning:
+    managed-by: terraform
+
+  source:
+    repository: applications/order-platform
