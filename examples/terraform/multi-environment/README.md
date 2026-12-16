@@ -11,7 +11,7 @@ terraform -chdir=examples/terraform/multi-environment test
 terraform -chdir=examples/terraform/multi-environment plan -input=false -var='organization=sodapopco' -var='environment=prod' -var='manifest_path=../../minimal/omd.yaml'
 ```
 
-Use Terraform 1.6 or newer in the 1.x series. All tests use plan mode and supply their own environment and manifest path; do not pass deployment variables to the test suite. The explicitly selected minimal example displays ten tags; the complete fixture adds business:market and source:path without changing the transformation. No apply is necessary.
+Use Terraform 1.6 or newer in the 1.x series. All tests use plan mode and supply their own environment and manifest path; do not pass deployment variables to the test suite. The explicitly selected minimal example displays ten tags; the complete fixture adds source:path without changing the transformation. No apply is necessary.
 
 ## Multi-environment example
 

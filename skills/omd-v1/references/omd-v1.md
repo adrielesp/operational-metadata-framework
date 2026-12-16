@@ -4,7 +4,10 @@
 **Ratification date:** 2026-11-04  
 **Schema version:** `1.0`
 
-**Pre-release amendment:** 2026-12-10. The required ownership field is `metadata.workload.owner`; its value MUST identify the accountable team, independent of hosting, support responsibilities or organizational hierarchy.
+**Pre-release amendments:**
+
+- 2026-12-10. The required ownership field is `metadata.workload.owner`; its value MUST identify the accountable team, independent of hosting, support responsibilities or organizational hierarchy.
+- 2026-12-16. `metadata.business.business-unit` is optional rather than required, and `metadata.business.market` is removed.
 
 ## 1. Purpose
 
@@ -65,7 +68,7 @@ OMD v1 permits exactly seven use-case namespaces:
 
 | Namespace | Purpose |
 | --- | --- |
-| `business` | Business portfolio and market context |
+| `business` | Business portfolio context |
 | `workload` | Technical workload identity, composition and accountable ownership |
 | `deployment` | Software-development lifecycle placement |
 | `operations` | Operational characteristics and failure impact |
@@ -75,7 +78,7 @@ OMD v1 permits exactly seven use-case namespaces:
 
 Application teams MUST NOT create additional namespaces under schema version `1.0`.
 
-## 6. Required and conditional attributes
+## 6. Required, conditional and optional attributes
 
 ### 6.1 Required attributes
 
@@ -83,7 +86,6 @@ Every manifest MUST provide:
 
 | Manifest path | Generated attribute |
 | --- | --- |
-| `metadata.business.business-unit` | `business:business-unit` |
 | `metadata.business.product` | `business:product` |
 | `metadata.workload.application` | `workload:application` |
 | `metadata.workload.service` | `workload:service` |
@@ -99,9 +101,16 @@ Every manifest MUST provide:
 | Manifest path | Requirement |
 | --- | --- |
 | `metadata.source.path` | MUST be provided when the repository contains more than one application or service. It MAY be omitted when the repository root represents the workload. |
-| `metadata.business.market` | MUST be provided when the deployment is specific to a geographic or commercial market. It MUST be omitted when market is not a meaningful workload distinction. |
 
-These conditions require organizational context and therefore cannot be fully inferred by the JSON Schema alone.
+This condition requires organizational context and therefore cannot be fully inferred by the JSON Schema alone.
+
+### 6.3 Optional attributes
+
+| Manifest path | Generated attribute | Requirement |
+| --- | --- | --- |
+| `metadata.business.business-unit` | `business:business-unit` | MAY be provided. When provided, it MUST be the value from the authoritative organizational catalog. It SHOULD be omitted when the repository owner does not know that value; producers and integrations MUST NOT infer or invent it. |
+
+An omitted optional attribute produces no generated metadata. Finance or FinOps teams can use the required attributes, such as `workload:owner`, to find the accountable team and ask it to add the catalog value.
 
 ## 7. Controlled values
 
@@ -154,7 +163,6 @@ application
 service
 owner
 cost-center
-market
 ```
 
 JSON Schema validates their syntax. Pipeline or catalog integrations SHOULD validate their organizational meaning and allowed combinations.
@@ -208,7 +216,7 @@ An OMD v1 manifest is conforming when it:
 
 1. Declares `schema-version: "1.0"`.
 2. Passes the OMD v1 JSON Schema.
-3. Satisfies the contextual requirements for `source.path` and `business.market`.
+3. Satisfies the contextual requirement for `source.path`.
 4. Uses valid identifiers from applicable organizational catalogs.
 
 ### 10.2 Producer conformance
@@ -250,7 +258,6 @@ metadata:
   business:
     business-unit: digital-commerce
     product: ecommerce-checkout
-    market: us
 
   workload:
     application: order-platform
@@ -276,4 +283,4 @@ metadata:
 
 ## 13. Ratification
 
-OMD v1.0 was initially ratified on 2026-11-04 and amended with maintainer approval on 2026-12-10 before public release: workload ownership replaces the former operations ownership field. This is a breaking pre-release correction; older manifests require migration. After release, versioning rules apply without exception. Future changes MUST follow the versioning rules in this specification.
+OMD v1.0 was initially ratified on 2026-11-04 and amended with maintainer approval on 2026-12-10 before public release: workload ownership replaces the former operations ownership field. This is a breaking pre-release correction; older manifests require migration. A second pre-release amendment on 2026-12-16 made `business.business-unit` optional and removed `business.market`; manifests that set `market` must remove it. After release, versioning rules apply without exception. Future changes MUST follow the versioning rules in this specification.

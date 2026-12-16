@@ -51,7 +51,7 @@ MALFORMED = sorted((FIXTURES / "malformed").glob("*.yaml"))
 # Each negative fixture differs from the minimal example by one fault: (instance path, schema rule).
 # A fault that breaks more than one rule lists every rule it breaks.
 INVALID = {
-    "missing-business-unit": (["metadata", "business"], "required"),
+    "missing-product": (["metadata", "business"], "required"),
     "missing-owner": (["metadata", "workload"], "required"),
     "missing-environment": (["metadata", "deployment"], "required"),
     "missing-criticality": (["metadata", "operations"], "required"),
@@ -69,7 +69,7 @@ INVALID = {
     "invalid-criticality": (["metadata", "operations", "criticality"], "enum"),
     "invalid-manager": (["metadata", "provisioning", "managed-by"], "enum"),
     "invalid-identifier": (["metadata", "business", "product"], "pattern"),
-    "invalid-market": (["metadata", "business", "market"], "pattern"),
+    "market-removed": (["metadata", "business"], "additionalProperties"),
     "numeric-cost-center": (["metadata", "cost", "cost-center"], "type"),
     "identifier-too-long": (["metadata", "workload", "owner"], "maxLength"),
     "identifier-empty": (["metadata", "workload", "owner"], ["minLength", "pattern"]),
@@ -110,16 +110,16 @@ class TestManifest(unittest.TestCase):
             with self.subTest(path=path.relative_to(ROOT)):
                 self.assertEqual(load(path)["metadata"]["deployment"]["environment"], path.parent.name)
 
-    def test_conditional_fields_are_optional_and_independent(self):
+    def test_optional_and_conditional_fields_are_independent(self):
         cases = {"minimal": EXAMPLES[0], "complete": FIXTURES / "valid/complete.yaml",
-                 "market-only": FIXTURES / "valid/market-only.yaml",
+                 "business-unit-omitted": FIXTURES / "valid/business-unit-omitted.yaml",
                  "path-only": FIXTURES / "valid/path-only.yaml"}
-        expected = {"minimal": (False, False), "complete": (True, True),
-                    "market-only": (True, False), "path-only": (False, True)}
+        expected = {"minimal": (True, False), "complete": (True, True),
+                    "business-unit-omitted": (False, False), "path-only": (True, True)}
         for name, path in cases.items():
             with self.subTest(case=name):
                 metadata = load(path)["metadata"]
-                present = ("market" in metadata["business"], "path" in metadata["source"])
+                present = ("business-unit" in metadata["business"], "path" in metadata["source"])
                 self.assertEqual(present, expected[name])
                 self.assertEqual(errors(path), [])
 
