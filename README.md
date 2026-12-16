@@ -186,4 +186,10 @@ This project is intended to use the Apache License 2.0 before public release.
 
 ## Run schema regression tests
 
-From the repository root, create and activate a Python virtual environment. With pip 25.1 or newer, run `python -m pip install --group test`, then `pytest -v`. The suite checks the published minimal example and single-fault YAML fixtures against the repository schema. Catalog membership and contextual requirements need separate checks.
+From the repository root, create and activate a Python virtual environment. With pip 25.1 or newer, run `python -m pip install --group test`, then `pytest -v`. The suite checks the published examples and the fixtures in `tests/fixtures` against both schemas. Each negative fixture breaks one rule, and the suite checks the rule that reports it. It covers all seven namespaces, both conditional fields, identifier and path boundaries, malformed YAML and duplicate keys. The suite also runs [check-jsonschema](https://github.com/python-jsonschema/check-jsonschema) and requires it to agree with the Python validator. To validate a manifest directly:
+
+```sh
+check-jsonschema --schemafile schema/v1/omd.schema.json omd.yaml
+```
+
+Use `schema/v1.1/omd.schema.json` for a `1.1` manifest. check-jsonschema rejects duplicate YAML keys. Catalog membership and contextual requirements, such as when `source.path` and `business.market` are required, need separate checks.
