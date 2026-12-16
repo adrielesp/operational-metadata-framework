@@ -2,7 +2,7 @@
 
 **Specification version:** 1.0  
 **Status:** Ratified  
-**Ratification date:** 2026-11-04 (pre-release ownership amendment: 2026-12-10)
+**Ratification date:** 2026-11-04 (pre-release amendments: 2026-12-10 ownership, 2026-12-16 optional business unit and market removal)
 
 ## Purpose
 
@@ -52,7 +52,7 @@ The organization namespace does not identify a business unit, product, team, sub
 
 | Namespace | Definition |
 | --- | --- |
-| `business` | Business portfolio and market context supported by the workload |
+| `business` | Business portfolio context supported by the workload |
 | `workload` | Technical workload identity and accountable ownership, independent of its hosting platform, infrastructure, deployment environment or organizational hierarchy |
 | `deployment` | Placement within the software-development lifecycle |
 | `operations` | Operational characteristics and failure impact |
@@ -71,7 +71,6 @@ Throughout this document, `org` is a placeholder for the permanent company names
 | How is it managed? | `org:provisioning:managed-by` |
 | Where can its code and configuration be found? | `org:source:repository`, `org:source:path` |
 | Where is it deployed in the development lifecycle? | `org:deployment:environment` |
-| Which geographic or commercial market does it support? | `org:business:market` |
 | What is the impact if it fails? | `org:operations:criticality` |
 | Which part of the business does it support? | `org:business:business-unit`, `org:business:product` |
 | Which budget should receive its cost? | `org:cost:cost-center` |
@@ -84,7 +83,6 @@ Throughout this document, `org` is a placeholder for the permanent company names
 
 | Tag key | Plain-language meaning | Example | Cost allocation |
 | --- | --- | --- | :---: |
-| `org:business:business-unit` | Business organization supported by the workload | `digital-commerce` | Yes |
 | `org:business:product` | Customer-facing or internal product supported by the workload | `ecommerce-checkout` | Yes |
 | `org:workload:application` | Logical application or workload | `order-platform` | Yes |
 | `org:workload:service` | Independently deployable component | `inventory-monitor` | Yes |
@@ -100,7 +98,12 @@ Throughout this document, `org` is a placeholder for the permanent company names
 | Tag key | Required when | Example | Cost allocation |
 | --- | --- | --- | :---: |
 | `org:source:path` | A repository contains multiple applications or services | `services/inventory-monitor` | No |
-| `org:business:market` | A workload varies by geographic or commercial market | `us` | Yes |
+
+### Optional tags
+
+| Tag key | Provide when | Example | Cost allocation |
+| --- | --- | --- | :---: |
+| `org:business:business-unit` | The repository owner knows the authoritative catalog value | `digital-commerce` | Yes |
 
 ## Tag definitions
 
@@ -114,7 +117,7 @@ The primary business organization whose products, capabilities, or internal func
 org:business:business-unit = digital-commerce
 ```
 
-Use an identifier from an authoritative organizational catalog. Do not use a team name, cost-center code, or individual person's name.
+This tag is optional. Provide it only when you know the value from an authoritative organizational catalog; never guess or invent one. When it is missing, Finance, product or FinOps teams can use the required tags, such as `org:workload:owner`, to find the accountable team and ask it to add the correct value. Do not use a team name, cost-center code, or individual person's name.
 
 **Valid examples:**
 
@@ -326,20 +329,6 @@ org:source:path = services/inventory-monitor
 
 Do not include a branch, commit hash, local filesystem path, or repository URL.
 
-### `org:business:market`
-
-**Question answered:** Which geographic or commercial market does this workload deployment support?
-
-A governed identifier for a market-specific deployment or business scope.
-
-```text
-org:business:market = us
-```
-
-This is not a substitute for AWS Region. A market can span multiple Regions, and a Region can support multiple markets. The tag is conditional and should be omitted when the workload is not market-specific.
-
-Allowed values must come from an authoritative market catalog.
-
 ## Complete example
 
 The repository manifest groups attributes by approved use-case namespace and omits only the organization prefix. The integration layer adds the organization namespace and flattens each path when generating platform-specific tags.
@@ -351,7 +340,6 @@ metadata:
   business:
     business-unit: digital-commerce
     product: ecommerce-checkout
-    market: us
 
   workload:
     application: order-platform
@@ -389,7 +377,6 @@ sodapopco:operations:criticality     = tier-2
 sodapopco:provisioning:managed-by    = terraform
 sodapopco:source:repository          = applications/order-platform
 sodapopco:source:path                = services/inventory-monitor
-sodapopco:business:market            = us
 ```
 
 ## Value conventions
@@ -442,7 +429,6 @@ org:workload:service
 org:deployment:environment
 org:workload:owner
 org:cost:cost-center
-org:business:market
 ```
 
 Activation should be deliberate. Operational tags such as `criticality`, `managed-by`, and source-location fields do not need to become billing dimensions merely because they exist on resources.

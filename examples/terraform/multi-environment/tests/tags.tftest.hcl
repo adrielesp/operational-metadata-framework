@@ -26,12 +26,11 @@ run "complete" {
 
   assert {
     condition = (
-      length(output.tags) == 12 &&
-      output.tags["sodapopco:business:market"] == "us" &&
+      length(output.tags) == 11 &&
       output.tags["sodapopco:source:path"] == "services/inventory-monitor" &&
       alltrue([for key, value in run.minimal.tags : lookup(output.tags, key, null) == value])
     )
-    error_message = "Expected the same ten baseline tags plus market and source path."
+    error_message = "Expected the same ten baseline tags plus source path."
   }
 }
 
