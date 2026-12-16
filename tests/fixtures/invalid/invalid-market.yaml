@@ -3,6 +3,8 @@ schema-version: "1.0"
 metadata:
   business:
     business-unit: digital-commerce
+    product: ecommerce-checkout
+    market: US
 
   workload:
     application: order-platform

@@ -18,7 +18,7 @@ Each workload/environment target has one canonical repository-owned `omd.yaml`, 
 
 The same validated values can be adapted to AWS resource tags, Kubernetes labels and annotations, and telemetry resource attributes. Platform mappings may differ in representation but must preserve semantic identity. Cost and operational usage records can later use this identity to attribute resource consumption.
 
-The version 1.0 contract (2026-11-04; pre-release amendments 2026-12-10 and 2026-12-16) defines seven namespaces, nine required fields, one context-dependent field and one optional field. Workload ownership is independent of hosting and organizational hierarchy. Do not rely on historical tag-key proposals. The authoritative details live in the specification, tag reference and schema.
+The version 1.0 contract (2026-11-04; pre-release ownership amendment 2026-12-10) defines seven namespaces, ten required fields and two context-dependent fields. Workload ownership is independent of hosting and organizational hierarchy. Do not rely on historical tag-key proposals. The authoritative details live in the specification, tag reference and schema.
 
 ## Intended consumers
 
