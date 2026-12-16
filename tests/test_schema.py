@@ -27,7 +27,7 @@ class TestManifest(unittest.TestCase):
     def test_environment_examples(self):
         for environment in ("dev", "stage", "prod"):
             with self.subTest(environment=environment):
-                path = ROOT / "examples/terraform/environments" / environment / "omd.yaml"
+                path = ROOT / "examples/terraform/multi-environment/environments" / environment / "omd.yaml"
                 self.assertEqual(errors(path), [])
                 manifest = yaml.safe_load(path.read_text())
                 self.assertEqual(manifest["metadata"]["deployment"]["environment"], environment)
