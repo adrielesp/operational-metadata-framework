@@ -91,6 +91,7 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
+        "business-unit",
         "product"
       ],
       "properties": {
@@ -98,6 +99,9 @@
           "$ref": "#/$defs/identifier"
         },
         "product": {
+          "$ref": "#/$defs/identifier"
+        },
+        "market": {
           "$ref": "#/$defs/identifier"
         }
       }

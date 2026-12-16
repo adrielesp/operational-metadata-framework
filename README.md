@@ -44,7 +44,7 @@ OMD governs the baseline namespaces, keys, and values. In v1.1, teams can define
 
 | Namespace      | Purpose                                               |
 | -------------- | ----------------------------------------------------- |
-| `business`     | Business portfolio context                            |
+| `business`     | Business portfolio and market context                 |
 | `workload`     | Technical workload identity and accountable ownership |
 | `deployment`   | Development lifecycle placement                       |
 | `operations`   | Operational characteristics and failure impact        |
@@ -55,7 +55,7 @@ OMD governs the baseline namespaces, keys, and values. In v1.1, teams can define
 ## Version 1 baseline
 
 ```text
-org:business:business-unit      # optional
+org:business:business-unit
 org:business:product
 org:workload:application
 org:workload:service
@@ -66,6 +66,7 @@ org:operations:criticality
 org:provisioning:managed-by
 org:source:repository
 org:source:path                 # conditional
+org:business:market             # conditional
 ```
 
 `org` is a placeholder for the permanent company namespace.
@@ -169,7 +170,7 @@ Never include secrets, credentials, personally identifiable information, or sens
 
 ## Project status
 
-OMD v1.0 was ratified on November 4, 2026. The pre-release contract was amended on December 10, 2026 to use workload ownership. Manifests using the former ownership field must migrate before validation. A second pre-release amendment on December 16, 2026 made business unit optional and removed market; manifests that set `market` must remove it. OMD v1.1 adds self-service custom tags as an opt-in extension. The skill ships implementation guidance, not tested production integrations. Executable IaC examples, telemetry enrichment and pipeline controls will be added incrementally.
+OMD v1.0 was ratified on November 4, 2026. The pre-release contract was amended on December 10, 2026 to use workload ownership. Manifests using the former ownership field must migrate before validation. OMD v1.1 adds self-service custom tags as an opt-in extension. The skill ships implementation guidance, not tested production integrations. Executable IaC examples, telemetry enrichment and pipeline controls will be added incrementally.
 
 ## License
 
@@ -191,4 +192,4 @@ From the repository root, create and activate a Python virtual environment. With
 check-jsonschema --schemafile schema/v1/omd.schema.json omd.yaml
 ```
 
-Use `schema/v1.1/omd.schema.json` for a `1.1` manifest. check-jsonschema rejects duplicate YAML keys. Catalog membership and contextual requirements, such as when `source.path` is required, need separate checks.
+Use `schema/v1.1/omd.schema.json` for a `1.1` manifest. check-jsonschema rejects duplicate YAML keys. Catalog membership and contextual requirements, such as when `source.path` and `business.market` are required, need separate checks.

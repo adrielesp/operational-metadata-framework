@@ -7,7 +7,7 @@ description: Author, validate, troubleshoot, and integrate OMD 1.0 and 1.1 manif
 
 Read [the ratified specification](references/omd-v1.md) before making conformance decisions and [the schema](references/omd.schema.json) for machine-enforceable constraints. If the user's project contains a newer explicitly ratified contract, use that version instead; do not silently combine versions.
 
-Use the current pre-release v1.0 amendments: ownership is `metadata.workload.owner`, a stable accountable team identifier. Reject the former ownership path; migrate it only with authorized edits and revalidate. Do not infer ownership from hosting or support teams. `metadata.business.business-unit` is optional and `metadata.business.market` no longer exists; remove `market` from existing manifests only with authorized edits.
+Use the current pre-release v1.0 amendment: ownership is `metadata.workload.owner`, a stable accountable team identifier. Reject the former ownership path; migrate it only with authorized edits and revalidate. Do not infer ownership from hosting or support teams.
 
 For 1.1 read [the extension](references/omd-v1.1.md) and [matching schema](references/omd-1.1.schema.json). Apply validated root custom-tags alongside baseline tags as `<organization>:custom:<key>` without key registration. Never export them automatically to telemetry. Keep 1.0 strict.
 
@@ -23,7 +23,7 @@ For 1.1 read [the extension](references/omd-v1.1.md) and [matching schema](refer
 1. Inspect workload repositories, IaC, deployment configuration, and existing manifests. Determine whether the repository contains one or multiple services.
 2. For a new manifest, use [the example manifest](assets/omd.yaml) for structure only. Populate facts from the user, workload configuration, or authoritative catalogs; for example, derive the source repository from a verified canonical remote without embedding credentials. Never carry example values into a real manifest. Ask for missing business facts such as cost center or criticality; keep incomplete drafts non-deployable.
 3. Preserve nested namespaces and exact keys. Supply the organization namespace from trusted integration configuration, not the manifest.
-4. Include source.path for multi-service/application repositories and check that condition separately from schema validation. Include business.business-unit only when the user or an authoritative catalog supplies it; never guess it.
+4. Include source.path for multi-service/application repositories and business.market for market-specific deployments. Check these conditions separately from schema validation.
 5. Validate before delivery. Report errors with paths; distinguish structural validation from contextual and catalog checks.
 
 ## Validate and flatten

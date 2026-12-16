@@ -16,7 +16,7 @@ For normative behavior, read [OMD v1.0](specification/omd-v1.md), [tag reference
 - Preserve ratified v1.0 behavior unless the maintainer explicitly approves a versioned change.
 - Keep one complete `omd.yaml` per workload/environment target. Resolve exactly one manifest using the approved layout; verify the environment against independent deployment configuration and stop on missing, ambiguous or mismatched selection. Do not require duplicate manually maintained tag maps.
 - Validate manifests before deriving metadata or deploying. Reject unknown keys, invalid values and duplicate YAML mapping keys; distinguish structural, contextual and catalog validation.
-- Supply the organization namespace from centrally controlled configuration. Do not invent real ownership, financial identifiers, criticality or catalog entries. Omit optional catalog fields, such as business unit, when the authoritative value is unknown.
+- Supply the organization namespace from centrally controlled configuration. Do not invent real ownership, financial identifiers, criticality or catalog entries.
 - Keep integrations small, composable, testable and platform-specific. Verify provider constraints and document unsupported resource types, inheritance and propagation.
 - Never treat a tag as proof of ownership, provisioning, compliance or authorization. Do not perform live deployments, policy changes, or destructive actions without explicit authorization.
 - Use the existing OMD v1 skill when available for manifest authoring, validation and integration. Do not require an agent-specific skill to understand or develop this repository.

@@ -13,7 +13,7 @@ terraform plan -refresh=false -input=false -var='organization=sodapopco' -var='e
 terraform show -json demo.tfplan | python verify.py
 ```
 
-Expect eleven OMD tags for the complete fixture, including source path. Repeat with the validated minimal fixture and `manifest_path=../minimal/omd.yaml` for ten. Paths are relative to the identity module, not this directory. An independently supplied environment that disagrees with the manifest must fail planning. Use a fresh directory/state and keep plan files out of source control.
+Expect twelve OMD tags for the complete fixture, including market and source path. Repeat with the validated minimal fixture and `manifest_path=../minimal/omd.yaml` for ten. Paths are relative to the identity module, not this directory. An independently supplied environment that disagrees with the manifest must fail planning. Use a fresh directory/state and keep plan files out of source control.
 
 The verifier compares Lambda's planned resource attributes with the framework helper's output for the same plan inputs. It also checks the effective bucket and Lambda tags, ASG tag propagation, and the locally exported resource and event. This demonstrates planned configuration, not live propagation. A real Lambda deployment must package the SDK and configure its exporter.
 
