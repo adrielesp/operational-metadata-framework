@@ -1,6 +1,6 @@
 # Live AWS demo: OMD tags on EC2 Auto Scaling
 
-Use this walkthrough to show OMD v1.1 validation and tag propagation in an AWS
+Use this walkthrough to show OMD 2.0 validation and tag propagation in an AWS
 sandbox. The demo deploys one disposable EC2 instance and incurs AWS charges
 while resources run.
 

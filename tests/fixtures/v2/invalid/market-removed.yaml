@@ -1,8 +1,9 @@
-schema-version: "1.0"
+schema-version: "2.0"
 
 metadata:
   business:
     business-unit: digital-commerce
+    market: us
     product: ecommerce-checkout
 
   workload:
@@ -23,4 +24,5 @@ metadata:
     managed-by: terraform
 
   source:
+    path: services/inventory-monitor
     repository: applications/order-platform

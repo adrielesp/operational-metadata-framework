@@ -14,7 +14,7 @@ variable "organization" {
 }
 
 variable "manifest_path" {
-  description = "Path to a validated OMD v1 manifest, relative to this module."
+  description = "Path to a validated OMD manifest, relative to this module."
   type        = string
   nullable    = false
 
@@ -57,10 +57,10 @@ output "tags" {
 
   precondition {
     condition = (
-      local.manifest["schema-version"] == "1.1" ||
+      contains(["2.0", "1.1"], local.manifest["schema-version"]) ||
       (local.manifest["schema-version"] == "1.0" && !can(local.manifest["custom-tags"]))
     )
-    error_message = "Use OMD 1.0 or 1.1; custom-tags requires 1.1."
+    error_message = "Use OMD 2.0, 1.1 or 1.0; custom-tags requires 2.0 or 1.1."
   }
 
   precondition {

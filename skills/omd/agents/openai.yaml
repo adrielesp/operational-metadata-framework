@@ -1,7 +1,7 @@
 interface:
-  display_name: OMD v1
+  display_name: OMD
   short_description: Author, validate, and integrate OMD manifests
-  default_prompt: Use $omd-v1 to review my workload and produce a conforming operational
+  default_prompt: Use $omd to review my workload and produce a conforming operational
     metadata manifest.
   icon_small: assets/icon.svg
   icon_large: assets/icon.svg

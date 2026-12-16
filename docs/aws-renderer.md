@@ -4,7 +4,7 @@ Run from the framework root with Python 3, PyYAML and jsonschema installed.
 The sample targets prod and renders 12 tags without AWS credentials.
 
 ```sh
-python3 skills/omd-v1/scripts/omd.py render examples/custom-tags/omd.yaml \
+python3 skills/omd/scripts/omd.py render examples/custom-tags/omd.yaml \
   --organization sodapopco --environment prod --target aws --schema-root schema
 ```
 

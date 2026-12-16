@@ -9,10 +9,11 @@ import yaml
 from jsonschema import Draft202012Validator
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILL = ROOT / "skills/omd-v1"
+SKILL = ROOT / "skills/omd"
 SAMPLE = ROOT / "examples/custom-tags/omd.yaml"
 BASE = ROOT / "examples/minimal/omd.yaml"
-SCHEMA = ROOT / "schema/v1.1/omd.schema.json"
+SCHEMAS = {"1.1": ROOT / "schema/v1.1/omd.schema.json", "2.0": ROOT / "schema/v2/omd.schema.json"}
+BUNDLED = {"1.0": "omd.schema.json", "1.1": "omd-1.1.schema.json", "2.0": "omd-2.0.schema.json"}
 
 
 def invoke(path, command="flatten"):
@@ -22,8 +23,17 @@ def invoke(path, command="flatten"):
 
 
 class CustomTags(unittest.TestCase):
-    def test_bundled_schema(self):
-        self.assertEqual(SCHEMA.read_bytes(), (SKILL / "references/omd-1.1.schema.json").read_bytes())
+    def test_bundled_schemas(self):
+        canonical = {"1.0": ROOT / "schema/v1/omd.schema.json", **SCHEMAS}
+        for version, name in BUNDLED.items():
+            with self.subTest(version=version):
+                self.assertEqual(canonical[version].read_bytes(), (SKILL / "references" / name).read_bytes())
+
+    def test_v1_1_projection(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "omd.yaml"
+            path.write_text(SAMPLE.read_text().replace('"2.0"', '"1.1"', 1))
+            self.assertEqual(json.loads(invoke(path).stdout), json.loads(invoke(SAMPLE).stdout))
 
     def test_projection(self):
         baseline = json.loads(invoke(BASE).stdout)
@@ -34,8 +44,13 @@ class CustomTags(unittest.TestCase):
         self.assertEqual(actual.stdout, invoke(BASE, "otel-env").stdout)
 
     def test_extension_rules(self):
-        validator = Draft202012Validator(json.loads(SCHEMA.read_text()))
+        for version, schema in SCHEMAS.items():
+            with self.subTest(version=version):
+                self.check_extension_rules(version, Draft202012Validator(json.loads(schema.read_text())))
+
+    def check_extension_rules(self, version, validator):
         doc = yaml.safe_load(SAMPLE.read_text())
+        doc["schema-version"] = version
         del doc["custom-tags"]
         validator.validate(doc)
         for tags in [{}, {"my-new-key": "007"}]:
@@ -51,7 +66,7 @@ class CustomTags(unittest.TestCase):
         source = SAMPLE.read_text()
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "omd.yaml"
-            for invalid in [source.replace("1.1", "1.0"), source.replace("1.1", "1.2"),
+            for invalid in [source.replace('"2.0"', '"1.0"', 1), source.replace('"2.0"', '"2.1"', 1),
                             source + "\n  feature: duplicate\n"]:
                 path.write_text(invalid)
                 result = invoke(path)

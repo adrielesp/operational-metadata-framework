@@ -18,7 +18,7 @@ attrs = resources["aws_lambda_function.worker"]["environment"][0]["variables"]["
 env = {**os.environ, "OTEL_RESOURCE_ATTRIBUTES": attrs}
 variables = document["variables"]
 root = Path(__file__).resolve().parents[2]
-helper = root / "skills/omd-v1/scripts/omd.py"
+helper = root / "skills/omd/scripts/omd.py"
 manifest = root / "examples/terraform" / variables["manifest_path"]["value"]
 projection = subprocess.check_output([sys.executable, str(helper), "otel-env", str(manifest),
     "--organization", variables["organization"]["value"],

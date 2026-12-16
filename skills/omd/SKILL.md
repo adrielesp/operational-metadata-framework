@@ -1,15 +1,25 @@
 ---
-name: omd-v1
-description: Author, validate, troubleshoot, and integrate OMD 1.0 and 1.1 manifests. Use whenever creating, changing, or reviewing infrastructure as code in an OMD-governed workload, including Terraform, OpenTofu, and AWS CDK, even if tagging is not mentioned or omd.yaml is missing. Also use for Kubernetes metadata, telemetry attributes, FinOps queries, and OMD contract reviews or tests.
+name: omd
+description: Author, validate, troubleshoot, and integrate OMD 2.0, 1.1 and 1.0 manifests. Use whenever creating, changing, or reviewing infrastructure as code in an OMD-governed workload, including Terraform, OpenTofu, and AWS CDK, even if tagging is not mentioned or omd.yaml is missing. Also use for Kubernetes metadata, telemetry attributes, FinOps queries, and OMD contract reviews or tests.
 ---
 
-# OMD v1
+# OMD
 
-Read [the ratified specification](references/omd-v1.md) before making conformance decisions and [the schema](references/omd.schema.json) for machine-enforceable constraints. If the user's project contains a newer explicitly ratified contract, use that version instead; do not silently combine versions.
+OMD 2.0 is the current contract. Read [the 2.0 specification](references/omd-v2.md) before making conformance decisions and [the 2.0 schema](references/omd-2.0.schema.json) for machine-enforceable constraints. Author new manifests as 2.0. If the user's project contains a newer explicitly ratified contract, use that version instead; do not silently combine versions.
 
-Use the current pre-release v1.0 amendment: ownership is `metadata.workload.owner`, a stable accountable team identifier. Reject the former ownership path; migrate it only with authorized edits and revalidate. Do not infer ownership from hosting or support teams.
+Select the contract by the manifest's exact `schema-version` and never treat one version as another:
 
-For 1.1 read [the extension](references/omd-v1.1.md) and [matching schema](references/omd-1.1.schema.json). Apply validated root custom-tags alongside baseline tags as `<organization>:custom:<key>` without key registration. Never export them automatically to telemetry. Keep 1.0 strict.
+| `schema-version` | Specification | Schema |
+| --- | --- | --- |
+| `"2.0"` | [OMD 2.0](references/omd-v2.md) | [omd-2.0.schema.json](references/omd-2.0.schema.json) |
+| `"1.1"` | [OMD 1.1](references/omd-v1.1.md), which inherits 1.0 | [omd-1.1.schema.json](references/omd-1.1.schema.json) |
+| `"1.0"` | [OMD 1.0](references/omd-v1.md) | [omd.schema.json](references/omd.schema.json) |
+
+In every version, ownership is `metadata.workload.owner`, a stable accountable team identifier. Reject the former ownership path; migrate it only with authorized edits and revalidate. Do not infer ownership from hosting or support teams.
+
+In 2.0, `business.business-unit` is optional and `business.market` does not exist. Never guess a business unit; omit it when the catalog value is unknown. In 1.0 and 1.1, business unit is required and market is conditional. Migrate a 1.x manifest to 2.0 only when the user asks, following the migration section of the 2.0 specification.
+
+In 2.0 and 1.1, apply validated root custom-tags alongside baseline tags as `<organization>:custom:<key>` without key registration. Never export them automatically to telemetry. Keep 1.0 strict.
 
 ## Handle IaC requests
 
@@ -23,7 +33,7 @@ For 1.1 read [the extension](references/omd-v1.1.md) and [matching schema](refer
 1. Inspect workload repositories, IaC, deployment configuration, and existing manifests. Determine whether the repository contains one or multiple services.
 2. For a new manifest, use [the example manifest](assets/omd.yaml) for structure only. Populate facts from the user, workload configuration, or authoritative catalogs; for example, derive the source repository from a verified canonical remote without embedding credentials. Never carry example values into a real manifest. Ask for missing business facts such as cost center or criticality; keep incomplete drafts non-deployable.
 3. Preserve nested namespaces and exact keys. Supply the organization namespace from trusted integration configuration, not the manifest.
-4. Include source.path for multi-service/application repositories and business.market for market-specific deployments. Check these conditions separately from schema validation.
+4. Include source.path for multi-service/application repositories. In 1.x manifests, also include business.market for market-specific deployments. Check these conditions separately from schema validation.
 5. Validate before delivery. Report errors with paths; distinguish structural validation from contextual and catalog checks.
 
 ## Validate and flatten
@@ -54,7 +64,7 @@ For FinOps queries, distinguish activated billing tags, direct allocation, and s
 
 ## Refine and test
 
-Treat v1.0 as ratified. Identify inconsistencies between the specification, schema, and platform behavior explicitly. Propose changes with rationale, examples, compatibility impact, and positive/negative tests. Do not silently modify the ratified schema or approve unknown fields. Use a new major version for breaking changes and a minor version for compatible additions.
+Treat every published version (1.0, 1.1 and 2.0) as ratified and unchangeable. Identify inconsistencies between the specification, schema, and platform behavior explicitly. Propose changes with rationale, examples, compatibility impact, and positive/negative tests. Do not silently modify the ratified schema or approve unknown fields. Use a new major version for breaking changes and a minor version for compatible additions.
 
 For reviews, return structural validation status, contextual/catalog status, concrete gaps, and a corrected draft if requested. For tests, include passing and failing cases and state the verification method.
 The `otel-env` command validates the manifest and independently supplied deployment target. On success, pass its single output line as the worker's `OTEL_RESOURCE_ATTRIBUTES`; on failure, do not start the worker. Runtime events and measurements belong to the application.

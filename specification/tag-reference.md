@@ -4,6 +4,8 @@
 **Status:** Ratified  
 **Ratification date:** 2026-11-04 (pre-release ownership amendment: 2026-12-10)
 
+This reference covers OMD 1.0 and 1.1. For OMD 2.0, read [the 2.0 tag reference](tag-reference-v2.md).
+
 ## Purpose
 
 The Operational Metadata Framework (OMD) defines a small, governed set of metadata that helps people understand, operate, troubleshoot, and financially account for cloud workloads.

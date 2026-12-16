@@ -21,17 +21,17 @@ run "complete" {
 
   variables {
     environment   = "prod"
-    manifest_path = "../../tests/fixtures/valid/complete.yaml"
+    manifest_path = "../../tests/fixtures/v2/valid/complete.yaml"
   }
 
   assert {
     condition = (
-      length(output.tags) == 12 &&
-      output.tags["sodapopco:business:market"] == "us" &&
+      length(output.tags) == 11 &&
+      !contains(keys(output.tags), "sodapopco:business:market") &&
       output.tags["sodapopco:source:path"] == "services/inventory-monitor" &&
       alltrue([for key, value in run.minimal.tags : lookup(output.tags, key, null) == value])
     )
-    error_message = "Expected the same ten baseline tags plus market and source path."
+    error_message = "Expected the same ten baseline tags plus source path, and no market tag."
   }
 }
 

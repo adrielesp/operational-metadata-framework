@@ -1,6 +1,6 @@
 # Development roadmap
 
-Last reviewed: 2026-12-10
+Last reviewed: 2026-12-16
 
 ## Completed
 
@@ -9,7 +9,7 @@ Last reviewed: 2026-12-10
 - [x] Amend the pre-release ownership field to `workload:owner` (2026-12-10); migrate examples and validators.
 - [x] Create normative specification, tag reference, JSON Schema and minimal valid example.
 - [x] Verify Draft 2020-12 schema and basic positive/negative validation cases.
-- [x] Create and install the reusable OMD v1 skill, including a validator and deterministic flattening utility; test missing/unknown fields, duplicate keys, invalid enums and valid tag output.
+- [x] Create and install the reusable OMD skill (originally `omd-v1`, renamed `omd` in 2.0), including a validator and deterministic flattening utility; test missing/unknown fields, duplicate keys, invalid enums and valid tag output.
 - [x] Establish portable agent instructions and project context.
 - [x] Add automatic IaC workflow guidance and seven linked platform reference guides; validate skill structure and links and exercise CDK guide routing with a read-only scenario.
 
@@ -42,7 +42,7 @@ Acceptance: a single validated manifest produces consistent metadata across supp
 
 ## Cloud rendering and enforcement
 
-- [x] Add explicit AWS rendering for OMD v1.0 and v1.1 to the shared helper. Test the ASG adapter locally against the canonical schemas.
+- [x] Add explicit AWS rendering for OMD 1.0, 1.1 and 2.0 to the shared helper. Test the ASG adapter locally against the canonical schemas.
 - [ ] Run the same renderer in shared CI before planning. Verify effective per-resource tags after merging team defaults, resource tags and OMD. Check collisions, service limits, ASG propagation and EBS volume tags.
 - [ ] **GCP labels** — join organization, namespace and attribute with hyphens. Check the rendered key and value against label syntax and the 63-character limits. Reject collisions and exercise an actual workload in a sandbox.
 - [ ] **GCP Resource Manager tags** — model key and value definitions, binding permissions and inheritance separately. Verify provider restrictions and effective bindings.
@@ -56,6 +56,7 @@ For each target, require local and CI parity, boundary tests, actionable errors 
 - [ ] Evaluate AWS Organizations tag policies, scoped SCPs, reporting-first rollout and drift remediation; document resource/API coverage gaps and exceptions.
 - [ ] Expand to ECS/EC2 and additional deployment mechanisms as demand warrants.
 - [ ] Coordinate future security metadata with its governing owner.
+- [ ] Consider reintroducing `market` as a governed optional field in a later 2.x minor version if a clear owner and consumer emerge (FinOps practice uses it). Until then, teams can use a `market` custom tag.
 - [ ] Prepare public release: license, contribution guidance, attribution/NOTICE as needed, reproducible examples, and documentation.
 
 ## Maintenance
@@ -68,3 +69,11 @@ Update this file when milestone status changes. Record evidence and remaining li
 
 - [x] Add version-aware validation, self-service tags and Terraform mapping.
 - [ ] Verify Terraform plans and target-specific tag budgets before rollout. ABAC examples are separate.
+
+## v2.0.0 — OMD 2.0
+
+- [x] Add the standalone OMD 2.0 specification, tag reference and `schema/v2`: business unit optional, market removed, custom tags carried over from 1.1 (ADR-025).
+- [x] Record the versioning rule: contract major equals release major; published contracts never change (ADR-026).
+- [x] Rename the skill to `omd`, support 2.0 in the helper and Terraform example, and move examples to 2.0. Keep 1.0 and 1.1 files unchanged.
+- [x] Check every 1.0 fixture against 2.0 and add 2.0-specific fixtures.
+- [ ] Verify the Terraform plan tests with the Terraform CLI (unavailable here).

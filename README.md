@@ -20,7 +20,7 @@ Every baseline tag must answer at least one practical operational, financial, or
 
 ## Tag-key convention
 
-OMD version 1 uses a three-part, fully qualified tag key:
+OMD uses a three-part, fully qualified tag key:
 
 ```text
 <organization>:<use-case>:<attribute>
@@ -38,13 +38,13 @@ sodapopco:provisioning:managed-by = terraform
 | `use-case`     | Controlled functional purpose and governance area |
 | `attribute`    | Specific fact recorded about the resource         |
 
-OMD governs the baseline namespaces, keys, and values. In v1.1, teams can define their own keys in the reserved `custom` namespace without central registration or approval.
+OMD governs the baseline namespaces, keys, and values. Teams can define their own keys in the reserved `custom` namespace without central registration or approval.
 
-## Approved version 1 use-case namespaces
+## Approved use-case namespaces
 
 | Namespace      | Purpose                                               |
 | -------------- | ----------------------------------------------------- |
-| `business`     | Business portfolio and market context                 |
+| `business`     | Business portfolio context                            |
 | `workload`     | Technical workload identity and accountable ownership |
 | `deployment`   | Development lifecycle placement                       |
 | `operations`   | Operational characteristics and failure impact        |
@@ -52,10 +52,11 @@ OMD governs the baseline namespaces, keys, and values. In v1.1, teams can define
 | `provisioning` | Resource lifecycle-management mechanism               |
 | `source`       | Authoritative source location                         |
 
-## Version 1 baseline
+## OMD 2.0 baseline
+
+OMD 2.0 is the current contract. [OMD 1.0 and 1.1](#versions) remain supported and unchanged.
 
 ```text
-org:business:business-unit
 org:business:product
 org:workload:application
 org:workload:service
@@ -66,7 +67,7 @@ org:operations:criticality
 org:provisioning:managed-by
 org:source:repository
 org:source:path                 # conditional
-org:business:market             # conditional
+org:business:business-unit      # optional
 ```
 
 `org` is a placeholder for the permanent company namespace.
@@ -74,7 +75,7 @@ org:business:market             # conditional
 The corresponding repository manifest groups attributes beneath their controlled use-case namespaces:
 
 ```yaml
-schema-version: "1.0"
+schema-version: "2.0"
 
 metadata:
   business:
@@ -103,11 +104,11 @@ metadata:
     path: services/inventory-monitor
 ```
 
-## Self-service custom tags in OMD v1.1
+Provide `business-unit` only when you know the value from the authoritative catalog. Never guess it. Finance and FinOps teams can find the accountable team through `workload:owner` and ask it to add the value.
 
-OMD v1.1 adds the optional root-level `custom-tags` map. Existing v1.0 manifests remain valid with the v1.0 schema. To opt in, update your validators and IaC integrations to support v1.1, then set `schema-version: "1.1"` and add `custom-tags` alongside the existing `metadata` block.
+## Self-service custom tags
 
-For example, add this block at the root of a complete v1.1 manifest:
+OMD 2.0 manifests, like 1.1 manifests, can include the optional root-level `custom-tags` map alongside the `metadata` block. For example:
 
 ```yaml
 custom-tags:
@@ -121,14 +122,29 @@ With `sodapopco` as the configured organization prefix, these become `sodapopco:
 - Apply custom tags as workload-wide defaults on supported resources. Keep resource-specific tags in IaC. Omit the map or use an empty map when no custom tags are needed.
 - Check the combined tags for conflicting values and platform-specific limits before deployment. Custom tags are excluded from automatic telemetry export.
 
+## Versions
+
+The contract major version always matches the release major version: v2.x releases ship OMD 2.x. A contract change ships in a release with the same major and minor version. Published contracts are never changed in place. Consumers select the schema by the manifest's exact `schema-version`.
+
+| `schema-version` | Status | Specification | Tag reference | JSON Schema |
+| --- | --- | --- | --- | --- |
+| `"2.0"` | Current | [OMD 2.0](specification/omd-v2.md) | [2.0 tag reference](specification/tag-reference-v2.md) | [schema/v2](schema/v2/omd.schema.json) |
+| `"1.1"` | Supported | [OMD 1.1](specification/omd-v1.1.md) (extends 1.0) | [1.x tag reference](specification/tag-reference.md) | [schema/v1.1](schema/v1.1/omd.schema.json) |
+| `"1.0"` | Supported | [OMD 1.0](specification/omd-v1.md) | [1.x tag reference](specification/tag-reference.md) | [schema/v1](schema/v1/omd.schema.json) |
+
+### Changes in OMD 2.0
+
+OMD 2.0 is OMD 1.1 with two breaking changes:
+
+- `business.business-unit` is optional. Consumers must handle resources without a `business:business-unit` tag.
+- `business.market` is removed. A manifest that sets it is rejected. Teams that still need it can use a custom tag such as `market`.
+
+To migrate, follow [Migrating from 1.x](specification/omd-v2.md#13-migrating-from-1x). Upgrade validators and integrations first; tools built for 1.x reject `"2.0"` by design.
+
 ## Documentation
 
-- [OMD v1.0 specification](specification/omd-v1.md) — normative contract and conformance requirements
-- [Tag reference](specification/tag-reference.md) — intent, definitions, controlled values, examples, and governance
-- [OMD v1.0 JSON Schema](schema/v1/omd.schema.json) — machine-readable validation contract
-- [OMD v1.1 JSON Schema](schema/v1.1/omd.schema.json) — validation contract for the custom-tag extension
-- [Custom tags example](examples/custom-tags/omd.yaml) — complete v1.1 manifest
-- [Minimal manifest](examples/minimal/omd.yaml) — smallest conforming example
+- [Minimal manifest](examples/minimal/omd.yaml) — short 2.0 example with the required fields and a known business unit
+- [Custom tags example](examples/custom-tags/omd.yaml) — 2.0 manifest with custom tags
 
 ## Development context
 
@@ -145,22 +161,22 @@ These files enable contributors and agents to resume development without relying
 
 ## Agent-assisted adoption
 
-The portable [OMD v1 skill](skills/omd-v1/SKILL.md) complements this context. In OMD-governed workloads, agents supporting skills should use it automatically for IaC creation, modification and review, without an explicit tagging request.
+The portable [OMD skill](skills/omd/SKILL.md) complements this context. It supports OMD 2.0, 1.1 and 1.0. In OMD-governed workloads, agents supporting skills should use it automatically for IaC creation, modification and review, without an explicit tagging request.
 
 1. Locate an existing workload/environment manifest or draft one if missing during implementation.
 2. Validate and repair unambiguous errors; ask for unresolved facts instead of inventing values. Reviews remain read-only.
 3. Derive tags from the validated manifest and centrally configured organization prefix.
 4. Read the relevant guide, integrate metadata and verify planned or rendered coverage without deploying.
 
-| Integration          | Agent reference                                                             |
-| -------------------- | --------------------------------------------------------------------------- |
-| Terraform / OpenTofu | [terraform.md](skills/omd-v1/references/terraform.md)                       |
-| AWS CDK              | [cdk.md](skills/omd-v1/references/cdk.md)                                   |
-| AWS CloudFormation   | [cloudformation.md](skills/omd-v1/references/cloudformation.md)             |
-| Pulumi               | [pulumi.md](skills/omd-v1/references/pulumi.md)                             |
-| Serverless Framework | [serverless-framework.md](skills/omd-v1/references/serverless-framework.md) |
-| Kubernetes / EKS     | [kubernetes.md](skills/omd-v1/references/kubernetes.md)                     |
-| OpenTelemetry        | [opentelemetry.md](skills/omd-v1/references/opentelemetry.md)               |
+| Integration          | Agent reference                                                          |
+| -------------------- | ------------------------------------------------------------------------ |
+| Terraform / OpenTofu | [terraform.md](skills/omd/references/terraform.md)                       |
+| AWS CDK              | [cdk.md](skills/omd/references/cdk.md)                                   |
+| AWS CloudFormation   | [cloudformation.md](skills/omd/references/cloudformation.md)             |
+| Pulumi               | [pulumi.md](skills/omd/references/pulumi.md)                             |
+| Serverless Framework | [serverless-framework.md](skills/omd/references/serverless-framework.md) |
+| Kubernetes / EKS     | [kubernetes.md](skills/omd/references/kubernetes.md)                     |
+| OpenTelemetry        | [opentelemetry.md](skills/omd/references/opentelemetry.md)               |
 
 Distribute approved, versioned skill bundles centrally through supported agent installation or managed device tooling. Teams maintain their workload's `omd.yaml`, not independent copies of the rules. Local skill copies are guidance, not a security boundary. Centrally controlled CI checks must independently validate manifests and effective tags; AWS Organizations tag policies and targeted SCPs are planned complementary controls, subject to resource and API support. The skill is optional and does not grant deployment authority.
 
@@ -170,7 +186,7 @@ Never include secrets, credentials, personally identifiable information, or sens
 
 ## Project status
 
-OMD v1.0 was ratified on November 4, 2026. The pre-release contract was amended on December 10, 2026 to use workload ownership. Manifests using the former ownership field must migrate before validation. OMD v1.1 adds self-service custom tags as an opt-in extension. The skill ships implementation guidance, not tested production integrations. Executable IaC examples, telemetry enrichment and pipeline controls will be added incrementally.
+OMD 2.0 was ratified on December 16, 2026 and is the current contract. OMD v1.0 was ratified on November 4, 2026 and amended before release on December 10, 2026 to use workload ownership; OMD v1.1 added self-service custom tags. Both remain supported. The skill ships implementation guidance, not tested production integrations. Executable IaC examples, telemetry enrichment and pipeline controls will be added incrementally.
 
 ## License
 
@@ -178,18 +194,18 @@ This project is intended to use the Apache License 2.0 before public release.
 
 ## Adding or changing a governed OMD attribute
 
-- [ ] **Explain the need.** Name the question the attribute answers and who will use the answer. Check the [tag reference](specification/tag-reference.md) for an existing field before proposing another.
-- [ ] **Define the rule.** Specify the namespace, key, allowed values, and whether the field is required, optional, or required under a stated condition. Document its meaning in the tag reference and its requirements in the [specification](specification/omd-v1.md). Distinguish what the schema can check from what needs workload or catalog context.
+- [ ] **Explain the need.** Name the question the attribute answers and who will use the answer. Check the [tag reference](specification/tag-reference-v2.md) for an existing field before proposing another.
+- [ ] **Define the rule.** Specify the namespace, key, allowed values, and whether the field is required, optional, or required under a stated condition. Document its meaning in the tag reference and its requirements in a new version of the [specification](specification/omd-v2.md); published versions never change. Distinguish what the schema can check from what needs workload or catalog context.
 - [ ] **Plan compatibility and rollout.** Obtain maintainer approval for the versioned change. A new required field needs a major version because existing manifests omit it. A compatible optional addition may use a minor version, but older validators reject unknown keys: update consumers to support the new version before workloads emit the field.
-- [ ] **Update the artifacts together.** Update the versioned schema, examples, and the skill’s bundled specification and schema. Change the skill instructions only if the agent workflow changes. Keep optional fields out of the minimal example; show them in the complete fixture.
+- [ ] **Update the artifacts together.** Add the new versioned schema, update the examples, and add the skill’s bundled specification and schema. Change the skill instructions only if the agent workflow changes. Keep optional fields out of the minimal example; show them in the complete fixture.
 - [ ] **Verify the intended behavior.** Add a passing case and a failing case for each new rule. If a field is optional, verify that omission still passes. Run `pytest -v` and review the contract, schema, and tests in the same pull request.
 
 ## Run schema regression tests
 
-From the repository root, create and activate a Python virtual environment. With pip 25.1 or newer, run `python -m pip install --group test`, then `pytest -v`. The suite checks the published examples and the fixtures in `tests/fixtures` against both schemas. Each negative fixture breaks one rule, and the suite checks the rule that reports it. It covers all seven namespaces, both conditional fields, identifier and path boundaries, malformed YAML and duplicate keys. The suite also runs [check-jsonschema](https://github.com/python-jsonschema/check-jsonschema) and requires it to agree with the Python validator. To validate a manifest directly:
+From the repository root, create and activate a Python virtual environment. With pip 25.1 or newer, run `python -m pip install --group test`, then `pytest -v`. The suite checks the published examples and the fixtures in `tests/fixtures` against every schema version; `tests/fixtures/v2` holds the 2.0-specific cases. Each negative fixture breaks one rule, and the suite checks the rule that reports it. It covers all seven namespaces, the conditional and optional fields, identifier and path boundaries, malformed YAML and duplicate keys. The suite also runs [check-jsonschema](https://github.com/python-jsonschema/check-jsonschema) and requires it to agree with the Python validator. To validate a manifest directly:
 
 ```sh
-check-jsonschema --schemafile schema/v1/omd.schema.json omd.yaml
+check-jsonschema --schemafile schema/v2/omd.schema.json omd.yaml
 ```
 
-Use `schema/v1.1/omd.schema.json` for a `1.1` manifest. check-jsonschema rejects duplicate YAML keys. Catalog membership and contextual requirements, such as when `source.path` and `business.market` are required, need separate checks.
+Use `schema/v1.1/omd.schema.json` for a `1.1` manifest and `schema/v1/omd.schema.json` for a `1.0` manifest. check-jsonschema rejects duplicate YAML keys. Catalog membership and contextual requirements, such as when `source.path` is required, need separate checks.

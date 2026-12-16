@@ -5,20 +5,20 @@ This local example turns each metadata leaf into one organization:namespace:attr
 Run the commands in this README from the framework repository root. Validate the inputs first. Terraform decodes YAML; it does not enforce the OMD schema or verify catalog membership.
 
 ```sh
-check-jsonschema --schemafile schema/v1/omd.schema.json examples/minimal/omd.yaml tests/fixtures/valid/complete.yaml
+check-jsonschema --schemafile schema/v2/omd.schema.json examples/minimal/omd.yaml tests/fixtures/v2/valid/complete.yaml
 terraform -chdir=examples/terraform/multi-environment init -backend=false
 terraform -chdir=examples/terraform/multi-environment test
 terraform -chdir=examples/terraform/multi-environment plan -input=false -var='organization=sodapopco' -var='environment=prod' -var='manifest_path=../../minimal/omd.yaml'
 ```
 
-Use Terraform 1.6 or newer in the 1.x series. All tests use plan mode and supply their own environment and manifest path; do not pass deployment variables to the test suite. The explicitly selected minimal example displays ten tags; the complete fixture adds business:market and source:path without changing the transformation. No apply is necessary.
+Use Terraform 1.6 or newer in the 1.x series. All tests use plan mode and supply their own environment and manifest path; do not pass deployment variables to the test suite. The explicitly selected minimal example displays ten tags; the complete 2.0 fixture adds source:path without changing the transformation. The module also accepts 1.0 and 1.1 manifests. No apply is necessary.
 
 ## Multi-environment example
 
 The `environments/dev/omd.yaml`, `environments/stage/omd.yaml`, and `environments/prod/omd.yaml` files are complete fictional manifests. Each deployment selects a single path relative to the module. Supply the expected environment independently from the pipeline or root configuration, not from the YAML.
 
 ```sh
-check-jsonschema --schemafile schema/v1/omd.schema.json examples/terraform/multi-environment/environments/*/omd.yaml
+check-jsonschema --schemafile schema/v2/omd.schema.json examples/terraform/multi-environment/environments/*/omd.yaml
 terraform -chdir=examples/terraform/multi-environment plan -var='organization=sodapopco' -var='environment=dev' -var='manifest_path=environments/dev/omd.yaml'
 ```
 
@@ -36,10 +36,10 @@ For separate Terraform roots under `infrastructure/dev/`, `infrastructure/stage/
 
 ## Custom tags
 
-Validate the v1.1 manifest and plan with custom tags.
+Validate the custom-tags manifest and plan with custom tags.
 
 ```sh
-check-jsonschema --schemafile schema/v1.1/omd.schema.json examples/custom-tags/omd.yaml
+check-jsonschema --schemafile schema/v2/omd.schema.json examples/custom-tags/omd.yaml
 terraform -chdir=examples/terraform/multi-environment plan -var='organization=sodapopco' -var='environment=prod' -var='manifest_path=../../custom-tags/omd.yaml'
 ```
 

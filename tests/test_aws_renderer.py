@@ -7,7 +7,7 @@ import pytest
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-HELPER = ROOT / "skills/omd-v1/scripts/omd.py"
+HELPER = ROOT / "skills/omd/scripts/omd.py"
 SAMPLE = ROOT / "examples/custom-tags/omd.yaml"
 
 
@@ -19,11 +19,19 @@ def invoke(path, command="render", target="aws", environment="prod"):
     return subprocess.run(args, capture_output=True, text=True)
 
 
-@pytest.mark.parametrize("path", [SAMPLE, ROOT / "examples/minimal/omd.yaml"])
+@pytest.mark.parametrize("path", [SAMPLE, ROOT / "examples/minimal/omd.yaml",
+                                  ROOT / "tests/fixtures/v2/valid/business-unit-omitted.yaml"])
 def test_preserves_valid_tags(path):
     result = invoke(path)
     assert result.returncode == 0, result.stderr
     assert result.stdout == invoke(path, "flatten").stdout
+
+
+def test_omitted_business_unit_produces_no_tag():
+    tags = json.loads(invoke(ROOT / "tests/fixtures/v2/valid/business-unit-omitted.yaml").stdout)
+    assert len(tags) == 10
+    assert "sodapopco:business:business-unit" not in tags
+    assert not any(key.endswith(":market") for key in tags)
 
 
 @pytest.mark.parametrize("key,value,count,error", [
