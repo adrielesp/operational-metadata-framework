@@ -12,11 +12,11 @@ variable "organization" { type = string }
 variable "environment" { type = string }
 variable "manifest_path" {
   type        = string
-  description = "Explicit path relative to examples/terraform (the identity module)."
+  description = "Explicit path relative to examples/terraform/multi-environment (the identity module)."
 }
 
 module "identity" {
-  source        = "../terraform"
+  source        = "../terraform/multi-environment"
   organization  = var.organization
   environment   = var.environment
   manifest_path = var.manifest_path

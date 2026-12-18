@@ -19,7 +19,7 @@ env = {**os.environ, "OTEL_RESOURCE_ATTRIBUTES": attrs}
 variables = document["variables"]
 root = Path(__file__).resolve().parents[2]
 helper = root / "skills/omd/scripts/omd.py"
-manifest = root / "examples/terraform" / variables["manifest_path"]["value"]
+manifest = root / "examples/terraform/multi-environment" / variables["manifest_path"]["value"]
 projection = subprocess.check_output([sys.executable, str(helper), "otel-env", str(manifest),
     "--organization", variables["organization"]["value"],
     "--environment", variables["environment"]["value"]], text=True).strip()
