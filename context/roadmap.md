@@ -29,7 +29,7 @@ Acceptance: deterministic validation results, explicit contextual checks, useful
 ## Then: infrastructure and telemetry
 
 - [x] Document multi-environment selection and add plan-only example checks.
-- [ ] Verify Terraform environment-selection tests locally (CLI unavailable here).
+- [x] Verify Terraform environment-selection tests locally (Terraform 1.9.8, 8 plan-only runs pass, 2026-12-18).
 - [ ] Build Terraform/OpenTofu reference integration for dynamic flattening, AWS provider default tags and explicit resource exceptions.
 - [ ] After initial schema and Terraform/OpenTofu tests pass, evaluate Jev for advisory semantic validation, discovery and remediation recommendations; retain deterministic validation and human approval of authoritative facts.
 - [ ] Test executable AWS CDK and other IaC integration examples; the skill's written reference guides are not verified deployment implementations.
@@ -76,4 +76,4 @@ Update this file when milestone status changes. Record evidence and remaining li
 - [x] Record the versioning rule: contract major equals release major; published contracts never change (ADR-026).
 - [x] Rename the skill to `omd`, support 2.0 in the helper and Terraform example, and move examples to 2.0. Keep 1.0 and 1.1 files unchanged.
 - [x] Check every 1.0 fixture against 2.0 and add 2.0-specific fixtures.
-- [ ] Verify the Terraform plan tests with the Terraform CLI (unavailable here).
+- [x] Verify the Terraform plan tests with the Terraform CLI after correcting their manifest paths (2026-12-18).

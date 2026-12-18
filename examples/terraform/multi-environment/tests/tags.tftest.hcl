@@ -7,7 +7,7 @@ run "minimal" {
 
   variables {
     environment   = "prod"
-    manifest_path = "../minimal/omd.yaml"
+    manifest_path = "../../minimal/omd.yaml"
   }
 
   assert {
@@ -21,7 +21,7 @@ run "complete" {
 
   variables {
     environment   = "prod"
-    manifest_path = "../../tests/fixtures/v2/valid/complete.yaml"
+    manifest_path = "../../../tests/fixtures/v2/valid/complete.yaml"
   }
 
   assert {
@@ -95,7 +95,7 @@ run "custom_tags" {
   command = plan
   variables {
     environment   = "prod"
-    manifest_path = "../custom-tags/omd.yaml"
+    manifest_path = "../../custom-tags/omd.yaml"
   }
   assert {
     condition = output.tags == tomap(merge(run.minimal.tags, {
