@@ -1,4 +1,4 @@
-# OMD v1.1 EC2 Auto Scaling pilot
+# OMD 2.0 EC2 Auto Scaling pilot
 
 This example deploys one disposable EC2 instance using a reusable module in
 `modules/asg`. Use an existing subnet in an AWS sandbox account. The root example
@@ -17,8 +17,8 @@ created during the pilot.
 
 The root configuration validates `omd.yaml` and derives both baseline and custom
 tags using the shared helper at
-`skills/omd-v1/scripts/omd.py` and the framework checkout's canonical
-schemas at `schema/v1/omd.schema.json` and `schema/v1.1/omd.schema.json`.
+`skills/omd/scripts/omd.py` and the framework checkout's canonical
+schemas under `schema/` (`v2/omd.schema.json` for this manifest).
 Keep this example at `examples/terraform/aws-asg/` in that checkout.
 The Terraform adapter locates the framework root from its own file path and
 passes the canonical schema directory to the helper. Terraform compares the manifest's
@@ -43,7 +43,7 @@ From the directory containing this README:
 python3 -m venv .venv
 . .venv/bin/activate
 python3 -m pip install -r requirements.txt
-python3 ../../../skills/omd-v1/scripts/omd.py validate omd.yaml \
+python3 ../../../skills/omd/scripts/omd.py validate omd.yaml \
   --schema-root ../../../schema
 cp terraform.tfvars.example terraform.tfvars # First run only
 ```

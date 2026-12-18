@@ -12,4 +12,4 @@ On AWS, feed the resulting map into default_tags on each relevant provider confi
 
 Inspect a saved plan using the matching CLI’s show -json. Compare effective tags (tags_all where exposed) or resource-specific tag blocks to the expected map. Test a default-tagged resource and an explicit-tag exception. Unknown values are unverified, not passes; keep plan artifacts private.
 
-For 1.1 also derive `<organization>:custom:<key>` from root custom-tags and combine with the baseline before applying defaults or explicit tags.
+For 2.0 and 1.1 also derive `<organization>:custom:<key>` from root custom-tags and combine with the baseline before applying defaults or explicit tags.

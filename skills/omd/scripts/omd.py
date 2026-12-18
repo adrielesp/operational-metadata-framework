@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Structurally validate and flatten OMD v1 manifests."""
+"""Structurally validate and flatten OMD 1.0, 1.1 and 2.0 manifests."""
 import argparse
 import json
 import re
@@ -56,7 +56,7 @@ def main():
     parser.add_argument("--environment", help="Expected environment for render or otel-env")
     parser.add_argument(
         "--schema-root", type=Path,
-        help="Framework schema directory containing v1/ and v1.1/",
+        help="Framework schema directory containing v1/, v1.1/ and v2/",
     )
     parser.add_argument("--target", choices=["aws"], help="Cloud target for render")
     args = parser.parse_args()
@@ -67,13 +67,13 @@ def main():
     try:
         manifest = yaml.load(args.manifest.read_text(), Loader=UniqueLoader)
         version = manifest.get("schema-version") if isinstance(manifest, dict) else None
-        schemas = {"1.0": "omd.schema.json", "1.1": "omd-1.1.schema.json"}
+        schemas = {"1.0": "omd.schema.json", "1.1": "omd-1.1.schema.json", "2.0": "omd-2.0.schema.json"}
         if not isinstance(version, str) or version not in schemas:
-            raise ValueError("schema-version: expected '1.0' or '1.1'")
+            raise ValueError("schema-version: expected '1.0', '1.1' or '2.0'")
         if args.schema_root is None:
             schema_path = Path(__file__).resolve().parents[1] / "references" / schemas[version]
         else:
-            directory = {"1.0": "v1", "1.1": "v1.1"}[version]
+            directory = {"1.0": "v1", "1.1": "v1.1", "2.0": "v2"}[version]
             schema_path = args.schema_root.resolve() / directory / "omd.schema.json"
         if not schema_path.is_file():
             raise ValueError(f"OMD schema file not found: {schema_path}")

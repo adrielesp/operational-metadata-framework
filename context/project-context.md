@@ -1,6 +1,6 @@
 # Project context
 
-Last reviewed: 2026-12-10
+Last reviewed: 2026-12-16
 
 ## Purpose
 
@@ -18,7 +18,7 @@ Each workload/environment target has one canonical repository-owned `omd.yaml`, 
 
 The same validated values can be adapted to AWS resource tags, Kubernetes labels and annotations, and telemetry resource attributes. Platform mappings may differ in representation but must preserve semantic identity. Cost and operational usage records can later use this identity to attribute resource consumption.
 
-The version 1.0 contract (2026-11-04; pre-release ownership amendment 2026-12-10) defines seven namespaces, ten required fields and two context-dependent fields. Workload ownership is independent of hosting and organizational hierarchy. Do not rely on historical tag-key proposals. The authoritative details live in the specification, tag reference and schema.
+The current contract is OMD 2.0 (2026-12-16). It defines seven namespaces, nine required fields, one context-dependent field (`source.path`), one optional field (`business.business-unit`) and optional team-defined custom tags. OMD 1.0 (2026-11-04; pre-release ownership amendment 2026-12-10) and 1.1 remain supported and unchanged; they require business unit and define the conditional `business.market`. The contract major version always matches the release major version. Workload ownership is independent of hosting and organizational hierarchy. Do not rely on historical tag-key proposals. The authoritative details live in the specification, tag reference and schema.
 
 ## Intended consumers
 
@@ -30,15 +30,15 @@ The version 1.0 contract (2026-11-04; pre-release ownership amendment 2026-12-10
 
 ## Boundaries
 
-Version 1 does not implement data classification, access-control policy, service catalogs, shared-service metering, or a complete DevSecOps stack. These are future extensions or integration work, not current contractual promises. EKS is the first workload-platform target; ECS and EC2 may follow.
+OMD does not implement data classification, access-control policy, service catalogs, shared-service metering, or a complete DevSecOps stack. These are future extensions or integration work, not current contractual promises. EKS is the first workload-platform target; ECS and EC2 may follow.
 
 ## Source of truth
 
-- [Normative OMD v1 contract](../specification/omd-v1.md)
-- [Human-readable tag reference](../specification/tag-reference.md)
-- [Machine-readable schema](../schema/v1/omd.schema.json)
+- [Normative OMD 2.0 contract](../specification/omd-v2.md)
+- [Human-readable 2.0 tag reference](../specification/tag-reference-v2.md)
+- [Machine-readable 2.0 schema](../schema/v2/omd.schema.json)
 - [Minimal valid manifest](../examples/minimal/omd.yaml)
 
-The [portable OMD v1 agent skill](../skills/omd-v1/SKILL.md) is a companion implementation aid. The repository contract remains authoritative. The skill routes IaC changes and reviews to framework-specific references, reuses or drafts workload manifests, validates them and prompts for unresolved facts. Centrally managed skill distribution reduces duplication; independent CI and future AWS-side controls provide enforcement.
+The [portable OMD agent skill](../skills/omd/SKILL.md) is a companion implementation aid. The repository contract remains authoritative. The skill routes IaC changes and reviews to framework-specific references, reuses or drafts workload manifests, validates them and prompts for unresolved facts. Centrally managed skill distribution reduces duplication; independent CI and future AWS-side controls provide enforcement.
 
-OMD [1.1](../specification/omd-v1.1.md) adds optional self-service `custom-tags` alongside strict `metadata`. Use the [1.1 schema](../schema/v1.1/omd.schema.json) only for 1.1 manifests.
+Older contracts: [OMD 1.0](../specification/omd-v1.md) with [schema/v1](../schema/v1/omd.schema.json), and [OMD 1.1](../specification/omd-v1.1.md), which added `custom-tags`, with [schema/v1.1](../schema/v1.1/omd.schema.json). Their [tag reference](../specification/tag-reference.md) is frozen with them. Select a schema only by the manifest's exact version.
