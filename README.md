@@ -209,3 +209,14 @@ check-jsonschema --schemafile schema/v2/omd.schema.json omd.yaml
 ```
 
 Use `schema/v1.1/omd.schema.json` for a `1.1` manifest and `schema/v1/omd.schema.json` for a `1.0` manifest. check-jsonschema rejects duplicate YAML keys. Catalog membership and contextual requirements, such as when `source.path` is required, need separate checks.
+
+## Continuous integration checks
+
+The [OMD tests workflow](.github/workflows/tests.yml) runs on pull requests and pushes to `main`:
+
+| Check | What it protects |
+|---|---|
+| `OMD contract and tooling tests` | The schemas, example manifests, skill helper and AWS renderer, through `pytest`. |
+| `OMD Terraform example tests` | The tags derived by the [multi-environment example](examples/terraform/multi-environment/README.md), through `terraform test`. No cloud credentials are used. |
+
+Name new checks `OMD <what is protected> <kind of check>`. Keep each name unique and free of versions, and treat it as a stable identifier because branch rulesets match checks by job name. See [ADR-027](context/decisions.md).
