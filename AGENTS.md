@@ -21,6 +21,7 @@ For normative behavior, read [OMD 2.0](specification/omd-v2.md), its [tag refere
 - Never treat a tag as proof of ownership, provisioning, compliance or authorization. Do not perform live deployments, policy changes, or destructive actions without explicit authorization.
 - Use the existing OMD skill when available for manifest authoring, validation and integration. Do not require an agent-specific skill to understand or develop this repository.
 - For OMD-governed IaC work, follow [the bundled skill](skills/omd/SKILL.md) and its applicable framework reference before editing or reviewing. Reuse or draft the manifest as appropriate, resolve unambiguous errors, ask for missing facts and verify coverage; keep reviews read-only.
+- Name every CI job `OMD <what is protected> <kind of check>`, for example `OMD Terraform example tests` (ADR-027). Keep names unique across workflows and free of versions. Name the thing protected, not the tool that checks it. Treat a job name as a stable identifier: get maintainer approval before renaming one, because rulesets match checks by job name.
 - Keep shared workflow instructions in SKILL.md and platform guidance in linked reference files. Maintain the skill as a centrally versioned bundle; do not rely on local skill integrity for enforcement.
 
 ## Change workflow

@@ -1,0 +1,79 @@
+name: OMD tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# Read-only token for every job. No secrets are used.
+permissions:
+  contents: read
+
+# A new push to a pull request cancels its older run. Every push to main is tested.
+concurrency:
+  group: tests-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+# Rulesets match checks by job name, so these names are stable identifiers.
+# Name jobs "OMD <what is protected> <kind of check>" (ADR-027) and never reuse a name.
+# Do not add path filters: a required check that is skipped that way never completes.
+jobs:
+  contract-tooling-tests:
+    name: OMD contract and tooling tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13.18"
+
+      - name: Install locked test dependencies
+        run: |
+          python -m pip install --require-hashes --only-binary=:all: --no-deps -r .github/requirements-test.txt
+
+      - name: Run pytest
+        run: python -m pytest -v
+
+  terraform-example-tests:
+    name: OMD Terraform example tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      CHECKPOINT_DISABLE: "1"
+      TF_IN_AUTOMATION: "1"
+      TF_INPUT: "0"
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Update the version and checksum together. The checksum comes from HashiCorp's signed SHA256SUMS file.
+      - name: Install Terraform
+        env:
+          TERRAFORM_VERSION: "1.17.3"
+          TERRAFORM_SHA256: c020da3e2b9e6ab1484119034bfe4233aa2b1669fc10e2455edded020ccd0510
+        run: |
+          archive="${RUNNER_TEMP}/terraform.zip"
+          curl --fail --silent --show-error --proto '=https' --tlsv1.2 --retry 3 --output "${archive}" \
+            "https://releases.hashicorp.com/terraform/${TERRAFORM_VERSION}/terraform_${TERRAFORM_VERSION}_linux_amd64.zip"
+          echo "${TERRAFORM_SHA256}  ${archive}" | sha256sum --check --strict
+          unzip -q "${archive}" terraform -d "${RUNNER_TEMP}/terraform-bin"
+          echo "${RUNNER_TEMP}/terraform-bin" >> "${GITHUB_PATH}"
+
+      # This module has no providers or backend, so no cloud credentials are needed.
+      - name: Initialize the multi-environment example
+        run: terraform -chdir=examples/terraform/multi-environment init -backend=false
+
+      - name: Run terraform test
+        run: terraform -chdir=examples/terraform/multi-environment test
